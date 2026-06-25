@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ល្បែងសិក្សាគណិតវិទ្យានៅបឋមសិក្សា</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&family=Moul&family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4cc9f0;
+            --secondary: #4895ef;
+            --accent: #f72585;
+            --success: #4caf50;
+            --warning: #ffb703;
+            --dark: #2b2d42;
+            --light: #edf2f4;
+            --p1-color: #3a86ff;
+            --p2-color: #ff006e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            text-align: center;
+            border: 8px solid #fff;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Moul', cursive;
+            color: #d90429;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0px #ffb703;
+            line-height: 1.8;
+        }
+
+        h2, h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #ffb703, #fb8500);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b56500;
+            transition: all 0.1s ease;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #b56500;
+        }
+
+        .btn-mode {
+            background: linear-gradient(to bottom, #4cc9f0, #4895ef);
+            box-shadow: 0 8px 0 #3a76c4;
+            font-size: 1.4rem;
+            min-width: 250px;
+        }
+        .btn-mode:active { box-shadow: 0 4px 0 #3a76c4; }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Forms */
+        .form-group {
+            margin: 20px 0;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: var(--secondary);
+        }
+
+        /* Grid Lists */
+        .grid-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .grid-item {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .grid-item:hover {
+            background: #e3f2fd;
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Quiz UI */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        .question-box {
+            background: #f8fafc;
+            border: 4px solid #e2e8f0;
+            padding: 25px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            font-weight: bold;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .option-btn {
+            background: white;
+            border: 3px solid #cbd5e1;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* Buzzer System for Multiplayer */
+        .buzzer-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+        .buzzer {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .buzzer:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+        .buzzer i { color: white; font-size: 2.5rem; }
+        .buzzer-p1 { background: linear-gradient(135deg, #64dfdf, var(--p1-color)); border: 4px solid #fff; }
+        .buzzer-p2 { background: linear-gradient(135deg, #ff70a6, var(--p2-color)); border: 4px solid #fff; }
+        .buzzer.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .buzzer.active-buzz { animation: pulse 0.5s infinite alternate; box-shadow: 0 0 20px rgba(0,0,0,0.4); border-color: #ffb703; }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        /* Scoreboard & Review styles */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .result-table th, .result-table td {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            font-size: 1.1rem;
+        }
+        .result-table th { background: var(--dark); color: white; }
+        .status-win { background-color: #d90429 !important; color: white !important; font-weight: bold; }
+        .status-lose { background-color: #fff !important; color: #2b2d42 !important; font-weight: bold; }
+        
+        .trophy { color: var(--warning); font-size: 4rem; margin-bottom: 15px; animation: bounce 1s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        .review-section {
+            text-align: left;
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+        }
+        .review-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .review-item:last-child { border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <div id="screen-welcome" class="screen active">
+            <h1>ល្បែងសិក្សាគណិតវិទ្យានៅបឋមសិក្សា</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 30px; color: #555;">សូមជ្រើសរើសរបៀបលេង៖</p>
+            <button class="btn btn-mode" onclick="selectMode('single')"><i class="fa-solid fa-user"></i> លេងសាកល្បងម្នាក់ឯង</button>
+            <button class="btn btn-mode" onclick="selectMode('team')"><i class="fa-solid fa-user-group"></i> លេងជាមួយដៃគូ</button>
+        </div>
+
+        <div id="screen-name-single" class="screen">
+            <h2>បំពេញឈ្មោះខ្លួនឯង</h2>
+            <div class="form-group">
+                <label>ឈ្មោះអ្នកលេង៖</label>
+                <input type="text" id="p1-name-single" placeholder="វាយឈ្មោះនៅទីនេះ...">
+            </div>
+            <button class="btn" onclick="saveNamesSingle()">បន្ទាប់ទៅជ្រើសរើសថ្នាក់ <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div id="screen-name-team" class="screen">
+            <h2>បំពេញឈ្មោះពីរនាក់</h2>
+            <div class="form-group">
+                <label style="color: var(--p1-color);"><i class="fa-solid fa-circle"></i> ឈ្មោះអ្នកលេងទី១ (រង្វង់)៖</label>
+                <input type="text" id="p1-name-team" value="រី ធីតា">
+            </div>
+            <div class="form-group">
+                <label style="color: var(--p2-color);"><i class="fa-solid fa-triangle"></i> ឈ្មោះអ្នកលេងទី២ (ត្រីកោណ)៖</label>
+                <input type="text" id="p2-name-team" value="ឈុំ សម័យ">
+            </div>
+            <button class="btn" onclick="saveNamesTeam()">បន្ទាប់ទៅជ្រើសរើសថ្នាក់ <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div id="screen-grades" class="screen">
+            <h2>ជ្រើសរើសថ្នាក់</h2>
+            <div class="grid-list" id="grade-list"></div>
+            <button class="btn" style="background: #6c757d; box-shadow: 0 8px 0 #495057;" onclick="goBack('screen-welcome')">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <div id="screen-lessons" class="screen">
+            <h2 id="lesson-screen-title">ជ្រើសរើសមេរៀនដែលចង់លេង</h2>
+            <div class="grid-list" id="lesson-list"></div>
+            <button class="btn" style="background: #6c757d; box-shadow: 0 8px 0 #495057;" onclick="goBack('screen-grades')">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="quiz-header">
+                <div id="quiz-status-round">លំហាត់ទី៖ 1/10</div>
+                <div id="quiz-status-score">ពិន្ទុ៖ 0</div>
+            </div>
+
+            <div id="multiplayer-buzzers" style="display: none;">
+                <p style="font-weight: bold; margin-bottom: 10px; color: #55s;">អ្នកណាគិតឃើញមុន ចុចរូបសញ្ញារបស់ខ្លួនដើម្បីដណ្តើមសិទ្ធិឆ្លើយ!</p>
+                <div class="buzzer-container">
+                    <div class="buzzer buzzer-p1" id="buzz-p1" onclick="playerBuzz(1)">
+                        <i class="fa-solid fa-circle"></i>
+                    </div>
+                    <div class="buzzer buzzer-p2" id="buzz-p2" onclick="playerBuzz(2)">
+                        <i class="fa-solid fa-triangle"></i>
+                    </div>
+                </div>
+                <div id="buzz-announcement" style="font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; color: var(--accent);"></div>
+            </div>
+
+            <div class="question-box" id="question-text">សំណួរនៅទីនេះ...</div>
+            
+            <div class="options-grid" id="options-container">
+                </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <div id="victory-icon"></div>
+            <h2>លទ្ធផលការប្រកួត</h2>
+            
+            <table class="result-table" id="score-table-view">
+                </table>
+
+            <h3 style="text-align: left; margin-top: 20px;"><i class="fa-solid fa-list-check"></i> បញ្ជាក់សំណួរ និងចម្លើយឡើងវិញ៖</h3>
+            <div class="review-section" id="review-container"></div>
+
+            <button class="btn" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> លេងម្តងទៀត</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Repository
+        const gradesData = {
+            1: ["ទំហំ", "ទីតាំង", "ចំនួន ១ ដល់ ៥", "ចំនួន ០ ដល់ ១០", "ការប្រៀបធៀបចំនួន", "វិធីបូកនិងវិធីដក", "វិធីបូក វិធីដកចំនួនដែលមានលេខ ១ខ្ទង់...", "ចំណែក..", "ធរណីមាត្រ", "ចំនួន ១០ ដល់២០", "វិធីបូក វិធីដកចំនួនដល់ ២០", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "ពេលវេលា", "ក្រាបរូបភាព", "ចំនួននិងតម្លៃលេខតាមខ្ទង់", "រូបិយវត្ថុ", "លំនាំគំរូ"],
+            2: ["ចំនួនដល់ ១០០០", "ការប្រៀបធៀបចំនួន", "វិធីបូកចំនួនមានលេខ ២ខ្ទង់", "វិធីដកចំនួនមានលេខ ២ខ្ទង់", "វិធីគុណ", "ប្រភាគ", "វិធីចែក", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "វិធីបូកចំនួនមានលេខ ៣ខ្ទង់", "វិធីដកចំនួនមានលេខ ៣ខ្ទង់នឹង ២ខ្ទង់.", "រូបិយវត្ថុ...", "ធរណីមាត្រ", "ពេលវេលា..", "ទិន្នន័យ.", "លំនាំគំរូ"],
+            3: ["ចំនួនដល់ 10 000", "ទម្ងន់", "វិធីបូក", "រូបិយវត្ថុ", "ប្រវែង", "វិធីដក", "មាឌនិងចំណុះ", "ពេលវេលា", "វិធីគុណ", "ធរណីមាត្រ", "វិធីចែក..", "ប្រភាគ", "ក្រាបរូបភាព លនាគរ ឱកាស"],
+            4: ["ចំនួន", "ប្រភាគ.", "វិធីបូក.", "រូបធរណីមាត្រ", "ទម្ងន់", "វិធីដក.", "រូបិយវត្ថុ..", "វិធីគុណ..", "វិធីចែក.", "ពេលវេលា.", "ប្រវែង.", "ចំនួនទសភាគ.", "វិធីបូកចំនួនទសភាគ.", "វិធីដកចំនួនទសភាគ.", "មុំ.. 15:", "បន្ទាត់កែងនិងបន្ទាត់.........", "ស្ថិតិ.."],
+            5: ["ចំនួន", "វិធីគុណ...", "វិធីចែក", "ប្រមាណវិធីមានវង់ក្រចក.", "ផលធៀប និងភាគរយ..", "ស្ថិតិ.", "ចំនួនចម្រុះ៖.", "ចំនួនទសភាគ.", "វិធីបូក វិធីដកចំនួនទសភាគ..", "វិធីគុណចំនួនទសភាគ...", "ប្រភាគ", "រូបិយវត្ថុ", "រង្វាស់ប្រវែង"],
+            6: ["ចំនួន", "ចំនួនទសភាគ", "វិធីបូក និងវិធីដកចំនួនទសភាគ", "កន្លះបន្ទាត់ពុះមុំ និងសំណង់មុំ", "ការជំនួសលេខដោយអក្សរ", "បរិមាត្រ", "ផ្ទៃក្រឡា", "វិធីគុណ និងវិធីចែកចំនួនទសភាគ", "តួចែករួមធំបំផុត- ពហុគុណរួមតូចបំផុត", "វិធីបូក និងវិធីដកប្រភាគ", "វិធីគុណ និងវិធីចែកប្រភាគ.", "ផលធៀប", "សមាមាត្រ", "ល្បឿន", "ប្រមាណវិធីលើចំនួនចម្រុះ.", "ភាគរយ", "ការប្រាក់", "ស្ថិតិ", "ប្រមាណវិធីលើរង្វាស់ពេល", "មាឌ និងផ្ទៃក្រឡាសូលីត"]
+        };
+
+        const g5m1Questions = [
+            { q: "1. សរសេរជាពាក្យអានតាមថ្នាក់ នៃចំនួន 325,875។", options: { ក: "បីរយម្ភៃប្រាំលាន ប្រាំបីរយចិតសិបប្រាំ", ខ: "បីសែនពីរម៉ឺនប្រាំពាន់ ប្រាំបីរយចិតសិបប្រាំ", គ: "បីលានម្ភៃប្រាំសែន ប្រាំបីរយចិតសិបប្រាំ", ឃ: "បីម៉ឺនពីរពាន់ប្រាំរយ ប្រាំបីរយចិតសិបប្រាំ" }, correct: "ខ" },
+            { q: "2. សរសេរល្បះ «ប្រាំពីរលានបីសែនពីរម៉ឺនមួយរយម្ភៃប្រាំមួយ» ជាចំនួន។", options: { ក: "7,302,126", ខ: "732,012,6", គ: "7,320,126", ឃ: "73,200,126" }, correct: "គ" },
+            { q: "3. ប្រៀបធៀបចំនួន 3,251,820 និង 426,875។", options: { ក: "3,251,820 < 426,875", ខ: "3,251,820 = 426,875", គ: "3,251,820 > 426,875", ឃ: "3,251,820 ≥ 426,875" }, correct: "គ" },
+            { q: "4. រៀបលំដាប់ពីតូចទៅធំ៖ 5,648,310 ; 6,548,601 ; 5,648,402 ; 5,648,837។", options: { ក: "6,548,601 ; 5,648,837 ; 5,648,402 ; 5,648,310", ខ: "5,648,310 ; 5,648,402 ; 5,648,837 ; 6,548,601", គ: "5,648,310 ; 5,648,837 ; 5,648,402 ; 6,548,601", ឃ: "5,648,402 ; 5,648,310 ; 5,648,837 ; 6,548,601" }, correct: "ខ" },
+            { q: "5. សរសេរជាទម្រង់ពង្រាយនៃចំនួន 3,264,087។", options: { ក: "3,000,000 + 200,000 + 60,000 + 4,000 + 80 + 7", ខ: "300,000 + 20,000 + 6,000 + 400 + 80 + 7", គ: "3,000,000 + 260,000 + 4,000 + 87", ឃ: "3,000,000 + 200,000 + 60,000 + 4,000 + 800 + 7" }, correct: "ក" },
+            { q: "6. បង្កើតចំនួនតូចបំផុតដោយប្រើប័ណ្ណលេខ៖ 5, 3, 7, 2, 0, 8, 1។", options: { ក: "0,123,578", ខ: "1,023,578", គ: "1,235,780", ឃ: "8,753,210" }, correct: "ខ" },
+            { q: "7. តម្លៃមធ្យមនៃ 20 ; 35 ; 37 ; 65 ; 0 ; 73 គឺ៖", options: { ក: "46", ខ: "38.33", គ: "33", ឃ: "38" }, correct: "ឃ" },
+            { q: "8. តម្លៃមធ្យមនៃ 45 ; 620 ; 345 ; 400 ; 130 គឺ៖", options: { ក: "308", ខ: "385", គ: "1,540", ឃ: "310" }, correct: "ក" },
+            { q: "9. រថយន្ត ១ គ្រឿងដឹកស្រូវបាន 36 បាវ និងរថយន្ត 4 គ្រឿងទៀតដឹកស្រូវបាន 45 បាវក្នុងមួយគ្រឿង។ តើរថយន្តមួយគ្រឿងដឹកស្រូវជាមធ្យមបានចំនួនប៉ុន្មានបាវ?", options: { ក: "40.5 បាវ", ខ: "43 បាវ", គ: "45 បាវ", ឃ: "10.8 បាវ" }, correct: "ខ" },
+            { q: "10. ប្រជាពលរដ្ឋនៅឃុំមួយកើនឡើងតាមឆ្នាំ៖ ឆ្នាំទី 1 កើន 95 នាក់, ឆ្នាំទី 2 កើន 80 នាក់, ឆ្នាំទី 3 កើន 74 នាក់។ តើក្នុងមួយឆ្នាំកើនជាមធ្យមប៉ុន្មាននាក់?", options: { ក: "83 នាក់", ខ: "249 នាក់", គ: "85 នាក់", ឃ: "124.5នាក់" }, correct: "ក" }
+        ];
+
+        // Game State Variables
+        let gameMode = 'single'; 
+        let player1Name = 'អ្នកលេង ១';
+        let player2Name = 'អ្នកលេង ២';
+        let selectedGrade = null;
+        let selectedLesson = null;
+        
+        let currentQuestionIndex = 0;
+        let p1CorrectCount = 0;
+        let p2CorrectCount = 0;
+        let p1WrongCount = 0;
+        let p2WrongCount = 0;
+        let p1Score = 0;
+        let p2Score = 0;
+        
+        let activeBuzzerPlayer = null; // null, 1, or 2
+        let reviewData = [];
+
+        // Navigation Engine
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goBack(screenId) {
+            showScreen(screenId);
+        }
+
+        // Mode Logic
+        function selectMode(mode) {
+            gameMode = mode;
+            if(mode === 'single') {
+                showScreen('screen-name-single');
+            } else {
+                showScreen('screen-name-team');
+            }
+        }
+
+        function saveNamesSingle() {
+            const input = document.getElementById('p1-name-single').value.trim();
+            player1Name = input || 'អ្នកលេង ១';
+            buildGradeSelection();
+        }
+
+        function saveNamesTeam() {
+            const input1 = document.getElementById('p1-name-team').value.trim();
+            const input2 = document.getElementById('p2-name-team').value.trim();
+            player1Name = input1 || 'រី ធីតា';
+            player2Name = input2 || 'ឈុំ សម័យ';
+            buildGradeSelection();
+        }
+
+        // Build Grade Screen
+        function buildGradeSelection() {
+            const container = document.getElementById('grade-list');
+            container.innerHTML = '';
+            Object.keys(gradesData).forEach(grade => {
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+                item.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> ថ្នាក់ទី${grade}`;
+                item.onclick = () => selectGrade(grade);
+                container.appendChild(item);
+            });
+            showScreen('screen-grades');
+        }
+
+        // Build Lesson Screen
+        function selectGrade(grade) {
+            selectedGrade = grade;
+            document.getElementById('lesson-screen-title').innerText = `ថ្នាក់ទី${grade} - ជ្រើសរើសមេរៀន`;
+            const container = document.getElementById('lesson-list');
+            container.innerHTML = '';
+            
+            gradesData[grade].forEach((lesson, index) => {
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+                item.innerHTML = `មេរៀនទី ${index + 1}. ${lesson}`;
+                item.onclick = () => selectLesson(index + 1, lesson);
+                container.appendChild(item);
+            });
+            showScreen('screen-lessons');
+        }
+
+        // Init Game Round
+        function selectLesson(lessonNumber, lessonName) {
+            selectedLesson = lessonNumber;
+            
+            // លក្ខខណ្ឌកម្រិតសាកល្បង៖ មានតែ ថ្នាក់ទី៥ មេរៀនទី១ ប៉ុណ្ណោះដែលមានសំណួរ
+            if(selectedGrade == 5 && lessonNumber == 1) {
+                startQuiz();
+            } else {
+                alert("មេរៀននេះមិនទាន់បានបញ្ចូលលំហាត់ទេ។ សូមរង់ចាំការអភិវឌ្ឍនៅពេលក្រោយ! (អនុញ្ញាតឱ្យលេងសាកល្បងតែថ្នាក់ទី៥ មេរៀនទី១ ប៉ុណ្ណោះ)");
+            }
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            p1CorrectCount = 0; p2CorrectCount = 0;
+            p1WrongCount = 0; p2WrongCount = 0;
+            p1Score = 0; p2Score = 0;
+            reviewData = [];
+            
+            if(gameMode === 'team') {
+                document.getElementById('multiplayer-buzzers').style.display = 'block';
+            } else {
+                document.getElementById('multiplayer-buzzers').style.display = 'none';
+            }
+            
+            loadQuestion();
+            showScreen('screen-quiz');
+        }
+
+        function loadQuestion() {
+            activeBuzzerPlayer = null;
+            document.getElementById('buzz-announcement').innerText = '';
+            
+            // Reset Buzzers visual
+            document.getElementById('buzz-p1').classList.remove('active-buzz', 'disabled');
+            document.getElementById('buzz-p2').classList.remove('active-buzz', 'disabled');
+
+            const qData = g5m1Questions[currentQuestionIndex];
+            document.getElementById('quiz-status-round').innerText = `លំហាត់ទី៖ ${currentQuestionIndex + 1}/10`;
+            
+            if(gameMode === 'single') {
+                document.getElementById('quiz-status-score').innerText = `ពិន្ទុ៖ ${p1Score}`;
+            } else {
+                document.getElementById('quiz-status-score').innerText = `${player1Name}: ${p1Score} | ${player2Name}: ${p2Score}`;
+            }
+
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            Object.keys(qData.options).forEach(key => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${key}. ${qData.options[key]}`;
+                btn.onclick = () => handleAnswerSelect(key);
+                
+                // បើសិនជាលេងជាដៃគូ ត្រូវចុចដណ្តើមសិទ្ធិជាមុនសិន ទើបអាចជ្រើសរើសចម្លើយបាន
+                if(gameMode === 'team') {
+                    btn.disabled = true;
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Buzzer Trigger
+        function playerBuzz(playerNum) {
+            if(activeBuzzerPlayer !== null) return; 
+            
+            activeBuzzerPlayer = playerNum;
+            const activeName = playerNum === 1 ? player1Name : player2Name;
+            
+            document.getElementById('buzz-announcement').innerText = `🔔 ${activeName} មានសិទ្ធិឆ្លើយមុន!`;
+            
+            document.getElementById('buzz-p1').classList.add('disabled');
+            document.getElementById('buzz-p2').classList.add('disabled');
+            document.getElementById(`buzz-${playerNum === 1 ? 'p1' : 'p2'}`).classList.remove('disabled');
+            document.getElementById(`buzz-${playerNum === 1 ? 'p1' : 'p2'}`).classList.add('active-buzz');
+
+            // អនុញ្ញាតឱ្យជ្រើសរើសចម្លើយ
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false);
+        }
+
+        // Selection Engine
+        function handleAnswerSelect(selectedKey) {
+            const qData = g5m1Questions[currentQuestionIndex];
+            const isCorrect = selectedKey === qData.correct;
+            
+            if(gameMode === 'single') {
+                if(isCorrect) {
+                    p1Score += 1;
+                    p1CorrectCount++;
+                } else {
+                    p1WrongCount++;
+                }
+                reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player1Name });
+            } else {
+                // របៀបគណនាពិន្ទុជាដៃគូ
+                if(activeBuzzerPlayer === 1) {
+                    if(isCorrect) {
+                        p1Score += 1;
+                        p1CorrectCount++;
+                    } else {
+                        p2Score += 1; // ផ្ដល់ឱ្យដៃគូស្វ័យប្រវត្ត
+                        p1WrongCount++;
+                        p2CorrectCount++; 
+                    }
+                    reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player1Name });
+                } else if(activeBuzzerPlayer === 2) {
+                    if(isCorrect) {
+                        p2Score += 1;
+                        p2CorrectCount++;
+                    } else {
+                        p1Score += 1; // ផ្ដល់ឱ្យដៃគូស្វ័យប្រវត្ត
+                        p2WrongCount++;
+                        p1CorrectCount++;
+                    }
+                    reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player2Name });
+                }
+            }
+
+            // Next steps
+            currentQuestionIndex++;
+            if(currentQuestionIndex < 10) {
+                loadQuestion();
+            } else {
+                showScoreboard();
+            }
+        }
+
+        // Final Scoreboard Screen
+        function showScoreboard() {
+            showScreen('screen-result');
+            
+            const table = document.getElementById('score-table-view');
+            const victoryDiv = document.getElementById('victory-icon');
+            table.innerHTML = '';
+            victoryDiv.innerHTML = '';
+
+            if(gameMode === 'single') {
+                table.innerHTML = `
+                    <tr>
+                        <th>ឈ្មោះអ្នកប្រកួត</th>
+                        <th>ចំនួនត្រឹមត្រូវ</th>
+                        <th>ចំនួនខុស</th>
+                        <th>ពិន្ទុទទួលបាន</th>
+                    </tr>
+                    <tr>
+                        <td>${player1Name}</td>
+                        <td style="color:green;">${p1CorrectCount}</td>
+                        <td style="color:red;">${p1WrongCount}</td>
+                        <td style="font-weight:bold; color:var(--accent);">${p1Score}/10</td>
+                    </tr>
+                `;
+                if(p1Score >= 5) {
+                    victoryDiv.innerHTML = '<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>ជោគជ័យ! អ្នកធ្វើបានល្អណាស់!</h3>';
+                }
+            } else {
+                // លក្ខខណ្ឌឈ្នះចាញ់២នាក់
+                let p1Status = "ស្មើគ្នា";
+                let p2Status = "ស្មើគ្នា";
+                let p1Class = "status-lose";
+                let p2Class = "status-lose";
+
+                if(p1Score > p2Score) {
+                    p1Status = "ឈ្នះ"; p2Status = "ចាញ់";
+                    p1Class = "status-win"; p2Class = "status-lose";
+                    victoryDiv.innerHTML = `<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>អ្នកឈ្នះគឺ៖ ${player1Name} 🏆</h3>`;
+                } else if(p2Score > p1Score) {
+                    p1Status = "ចាញ់"; p2Status = "ឈ្នះ";
+                    p1Class = "status-lose"; p2Class = "status-win";
+                    victoryDiv.innerHTML = `<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>អ្នកឈ្នះគឺ៖ ${player2Name} 🏆</h3>`;
+                } else {
+                    victoryDiv.innerHTML = '<h3>លទ្ធផលប្រកួត៖ ស្មើគ្នា! 🤝</h3>';
+                }
+
+                table.innerHTML = `
+                    <tr>
+                        <th>ឈ្មោះអ្នកប្រកួត</th>
+                        <th>ឈ្នះឬចាញ់</th>
+                        <th>ចំនួនត្រឹមត្រូវ</th>
+                        <th>ចំនួនខុស</th>
+                        <th>ពិន្ទុ</th>
+                    </tr>
+                    <tr>
+                        <td>${player1Name}</td>
+                        <td class="${p1Class}">${p1Status}</td>
+                        <td>${p1CorrectCount}</td>
+                        <td>${p1WrongCount}</td>
+                        <td style="font-weight:bold;">${p1Score}</td>
+                    </tr>
+                    <tr>
+                        <td>${player2Name}</td>
+                        <td class="${p2Class}">${p2Status}</td>
+                        <td>${p2CorrectCount}</td>
+                        <td>${p2WrongCount}</td>
+                        <td style="font-weight:bold;">${p2Score}</td>
+                    </tr>
+                `;
+            }
+
+            // Build Review Block
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+            reviewData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'review-item';
+                div.innerHTML = `
+                    <p><strong>លំហាត់ទី ${idx+1}:</strong> ${item.q}</p>
+                    <p style="margin-left: 15px;">- ឆ្លើយដោយ៖ <strong>${item.player}</strong></p>
+                    <p style="margin-left: 15px;">- ចម្លើយដែលបានជ្រើសរើស៖ <span style="color:${item.selected === item.correct ? 'green':'red'}; font-weight:bold;">${item.selected}</span></p>
+                    <p style="margin-left: 15px; color:var(--success);">- ចម្លើយត្រឹមត្រូវពិតប្រាកដ៖ <strong>${item.correct}</strong></p>
+                `;
+                reviewContainer.appendChild(div);
+            });
+        }
+
+        function restartGame() {
+            showScreen('screen-welcome');
+        }
+    </script>
+</body>
+</html>
