@@ -4,634 +4,493 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ល្បែងសិក្សាគណិតវិទ្យានៅបឋមសិក្សា</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&family=Moul&family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Khmer&family=Moul&family=Hanuman:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4cc9f0;
-            --secondary: #4895ef;
-            --accent: #f72585;
-            --success: #4caf50;
-            --warning: #ffb703;
-            --dark: #2b2d42;
-            --light: #edf2f4;
-            --p1-color: #3a86ff;
-            --p2-color: #ff006e;
+            --primary: #4A90E2;
+            --primary-dark: #357ABD;
+            --accent: #FFD700;
+            --bg-gradient: linear-gradient(135deg, #e6f2ff, #e6fff2);
+            --p1-color: #e74c3c;
+            --p2-color: #2ecc71;
+            --text-dark: #2c3e50;
         }
 
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Kantumruy Pro', sans-serif;
+            font-family: 'Hanuman', sans-serif;
         }
 
         body {
-            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
+            flex-direction: column;
+            color: var(--text-dark);
+            position: relative;
         }
 
-        .game-container {
-            background: white;
-            border-radius: 30px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        /* Fireworks Canvas */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 800px;
-            padding: 40px;
+            height: 100%;
+            pointer-events: none;
+            display: none;
+            z-index: 999;
+        }
+
+        header {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
             text-align: center;
-            border: 8px solid #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             position: relative;
+            z-index: 1000;
         }
 
         h1 {
             font-family: 'Moul', cursive;
-            color: #d90429;
-            font-size: 2.2rem;
-            margin-bottom: 30px;
-            text-shadow: 2px 2px 0px #ffb703;
-            line-height: 1.8;
+            margin: 0 0 10px 0;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: var(--accent);
         }
 
-        h2, h3 {
-            color: var(--dark);
-            margin-bottom: 20px;
+        .creator-info {
+            font-size: 14px;
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        .music-control {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .music-control:hover {
+            background: white;
+            color: #1e3c72;
+        }
+
+        main {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 1000;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .btn {
-            background: linear-gradient(to bottom, #ffb703, #fb8500);
-            color: white;
-            border: none;
-            padding: 15px 35px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 8px 0 #b56500;
-            transition: all 0.1s ease;
-            margin: 10px;
-            display: inline-block;
-        }
-
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 4px 0 #b56500;
-        }
-
-        .btn-mode {
-            background: linear-gradient(to bottom, #4cc9f0, #4895ef);
-            box-shadow: 0 8px 0 #3a76c4;
-            font-size: 1.4rem;
-            min-width: 250px;
-        }
-        .btn-mode:active { box-shadow: 0 4px 0 #3a76c4; }
-
-        .screen { display: none; }
-        .screen.active { display: block; animation: fadeIn 0.5s ease; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* Forms */
-        .form-group {
-            margin: 20px 0;
-            text-align: left;
-            max-width: 400px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .form-group label {
             display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 15px auto;
+            padding: 15px 25px;
+            font-size: 18px;
             font-weight: bold;
-            margin-bottom: 8px;
-            color: var(--dark);
+            color: white;
+            background: linear-gradient(to right, #4A90E2, #357ABD);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            text-align: center;
         }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+        }
+
+        .input-group {
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
         input[type="text"] {
             width: 100%;
-            padding: 12px 20px;
-            border: 3px solid #ddd;
-            border-radius: 15px;
-            font-size: 1.1rem;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
             outline: none;
             transition: border-color 0.3s;
         }
+
         input[type="text"]:focus {
-            border-color: var(--secondary);
+            border-color: var(--primary);
         }
 
-        /* Grid Lists */
-        .grid-list {
+        .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: 15px;
+            margin-top: 20px;
+        }
+
+        .grid-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .grid-item:hover {
+            background: #e8f4fd;
+            border-color: var(--primary);
+            transform: scale(1.03);
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             margin-top: 20px;
             max-height: 400px;
             overflow-y: auto;
-            padding: 10px;
-        }
-        .grid-item {
-            background: #f8f9fa;
-            border: 3px solid #e9ecef;
-            padding: 15px;
-            border-radius: 15px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.2s;
-        }
-        .grid-item:hover {
-            background: #e3f2fd;
-            border-color: var(--secondary);
-            transform: translateY(-2px);
+            padding-right: 5px;
         }
 
-        /* Quiz UI */
-        .quiz-header {
+        .lesson-item {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-left: 5px solid #bdc3c7;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lesson-item.has-content {
+            border-left-color: #2ecc71;
+            background: #edfbf2;
+            font-weight: bold;
+        }
+
+        .lesson-item:hover {
+            background: #eef5fc;
+            transform: translateX(5px);
+        }
+
+        .game-header {
             display: flex;
             justify-content: space-between;
-            background: #f1f5f9;
-            padding: 15px 25px;
-            border-radius: 15px;
-            margin-bottom: 25px;
-            font-weight: bold;
-        }
-        .question-box {
-            background: #f8fafc;
-            border: 4px solid #e2e8f0;
-            padding: 25px;
-            border-radius: 20px;
-            font-size: 1.3rem;
-            margin-bottom: 25px;
-            font-weight: bold;
-            color: var(--dark);
-            line-height: 1.6;
-        }
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .option-btn {
-            background: white;
-            border: 3px solid #cbd5e1;
+            background: #f1f2f6;
             padding: 15px;
-            border-radius: 15px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.2s;
-            font-weight: 500;
-        }
-        .option-btn:hover:not(:disabled) {
-            background: #f1f5f9;
-            border-color: #94a3b8;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
         }
 
-        /* Buzzer System for Multiplayer */
-        .buzzer-container {
+        .buzz-container {
             display: flex;
-            justify-content: space-around;
+            gap: 20px;
             margin-bottom: 25px;
         }
-        .buzzer {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+
+        .buzz-box {
+            flex: 1;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
             cursor: pointer;
-            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
-            transition: transform 0.1s;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            position: relative;
         }
-        .buzzer:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
-        .buzzer i { color: white; font-size: 2.5rem; }
-        .buzzer-p1 { background: linear-gradient(135deg, #64dfdf, var(--p1-color)); border: 4px solid #fff; }
-        .buzzer-p2 { background: linear-gradient(135deg, #ff70a6, var(--p2-color)); border: 4px solid #fff; }
-        .buzzer.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
-        .buzzer.active-buzz { animation: pulse 0.5s infinite alternate; box-shadow: 0 0 20px rgba(0,0,0,0.4); border-color: #ffb703; }
-        
+
+        .buzz-box.p1 { background-color: var(--p1-color); }
+        .buzz-box.p2 { background-color: var(--p2-color); }
+
+        .buzz-box.active {
+            animation: pulse 1s infinite alternate;
+            box-shadow: 0 0 25px rgba(0,0,0,0.3);
+            border: 4px solid #fff;
+        }
+
+        .buzz-box.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shape-indicator {
+            font-size: 24px;
+            margin-top: 5px;
+        }
+
         @keyframes pulse {
             from { transform: scale(1); }
-            to { transform: scale(1.1); }
+            to { transform: scale(1.05); }
         }
 
-        /* Scoreboard & Review styles */
+        .question-box {
+            background: #f9f9f9;
+            border: 2px solid #e1e1e1;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 16px;
+            background: #fff;
+            border: 2px solid #dcdde1;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f5f6fa;
+            border-color: #718093;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .turn-indicator {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 8px;
+            border-radius: 5px;
+            background: #fff3cd;
+            color: #856404;
+        }
+
         .result-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 25px 0;
-            background: #fff;
-            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
-        .result-table th, .result-table td {
-            padding: 15px;
-            border: 1px solid #e2e8f0;
-            font-size: 1.1rem;
-        }
-        .result-table th { background: var(--dark); color: white; }
-        .status-win { background-color: #d90429 !important; color: white !important; font-weight: bold; }
-        .status-lose { background-color: #fff !important; color: #2b2d42 !important; font-weight: bold; }
-        
-        .trophy { color: var(--warning); font-size: 4rem; margin-bottom: 15px; animation: bounce 1s infinite alternate; }
-        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
-        .review-section {
-            text-align: left;
-            margin-top: 30px;
-            max-height: 300px;
-            overflow-y: auto;
-            background: #f8fafc;
-            padding: 20px;
+        .result-table th, .result-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .result-table th {
+            background-color: #2a5298;
+            color: white;
+        }
+
+        .status-win {
+            color: red;
+            font-weight: bold;
+            background-color: #ffe6e6;
+            padding: 5px 10px;
             border-radius: 15px;
-            border: 2px solid #e2e8f0;
+            display: inline-block;
         }
+
+        .status-lose {
+            color: white;
+            font-weight: bold;
+            background-color: #7f8c8d;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .trophy {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+
+        .review-container {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
         .review-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
             margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #cbd5e1;
+            border-left: 5px solid #4A90E2;
         }
-        .review-item:last-child { border: none; }
+
+        .review-q { font-weight: bold; margin-bottom: 5px; }
+        .review-ans { font-size: 14px; margin: 3px 0; }
+        .correct-label { color: #2ecc71; font-weight: bold; }
+        .chosen-label { color: #e74c3c; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <div class="game-container">
-        
-        <div id="screen-welcome" class="screen active">
-            <h1>ល្បែងសិក្សាគណិតវិទ្យានៅបឋមសិក្សា</h1>
-            <p style="font-size: 1.2rem; margin-bottom: 30px; color: #555;">សូមជ្រើសរើសរបៀបលេង៖</p>
-            <button class="btn btn-mode" onclick="selectMode('single')"><i class="fa-solid fa-user"></i> លេងសាកល្បងម្នាក់ឯង</button>
-            <button class="btn btn-mode" onclick="selectMode('team')"><i class="fa-solid fa-user-group"></i> លេងជាមួយដៃគូ</button>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <header>
+        <h1>ល្បែងសិក្សាគណិតវិទ្យានៅបឋមសិក្សា</h1>
+        <div class="creator-info">បង្កើតឡើងដោយគរុសិស្ស៖ <strong>តេម ច័ន្ទវាស្នា</strong> ជំនាន់ទី៤០</div>
+        <button class="music-control" id="musicToggle" onclick="toggleMusic()">🎵 បើកភ្លេង</button>
+    </header>
+
+    <main>
+        <!-- SCREEN 1: HOME -->
+        <div id="screen-home" class="screen active">
+            <h2 style="text-align: center; margin-bottom: 30px;">សូមជ្រើសរើសរបៀបលេង</h2>
+            <button class="btn" onclick="selectMode('single')">👤 លេងម្នាក់ឯង</button>
+            <button class="btn" onclick="selectMode('multi')" style="background: linear-gradient(to right, #e67e22, #d35400);">👥 លេងជាដៃគូ (ពីរនាក់)</button>
         </div>
 
-        <div id="screen-name-single" class="screen">
-            <h2>បំពេញឈ្មោះខ្លួនឯង</h2>
-            <div class="form-group">
-                <label>ឈ្មោះអ្នកលេង៖</label>
-                <input type="text" id="p1-name-single" placeholder="វាយឈ្មោះនៅទីនេះ...">
+        <!-- SCREEN 2: NAME INPUT -->
+        <div id="screen-name" class="screen">
+            <h2 id="name-title" style="text-align: center;">បំពេញឈ្មោះអ្នកលេង</h2>
+            <div id="single-name-input" class="input-group">
+                <label for="p1-name">ឈ្មោះអ្នកលេង៖</label>
+                <input type="text" id="p1-name" placeholder="ឧទាហរណ៍៖ រី ធីតា">
             </div>
-            <button class="btn" onclick="saveNamesSingle()">បន្ទាប់ទៅជ្រើសរើសថ្នាក់ <i class="fa-solid fa-arrow-right"></i></button>
-        </div>
-
-        <div id="screen-name-team" class="screen">
-            <h2>បំពេញឈ្មោះពីរនាក់</h2>
-            <div class="form-group">
-                <label style="color: var(--p1-color);"><i class="fa-solid fa-circle"></i> ឈ្មោះអ្នកលេងទី១ (រង្វង់)៖</label>
-                <input type="text" id="p1-name-team" value="រី ធីតា">
-            </div>
-            <div class="form-group">
-                <label style="color: var(--p2-color);"><i class="fa-solid fa-triangle"></i> ឈ្មោះអ្នកលេងទី២ (ត្រីកោណ)៖</label>
-                <input type="text" id="p2-name-team" value="ឈុំ សម័យ">
-            </div>
-            <button class="btn" onclick="saveNamesTeam()">បន្ទាប់ទៅជ្រើសរើសថ្នាក់ <i class="fa-solid fa-arrow-right"></i></button>
-        </div>
-
-        <div id="screen-grades" class="screen">
-            <h2>ជ្រើសរើសថ្នាក់</h2>
-            <div class="grid-list" id="grade-list"></div>
-            <button class="btn" style="background: #6c757d; box-shadow: 0 8px 0 #495057;" onclick="goBack('screen-welcome')">ត្រឡប់ក្រោយ</button>
-        </div>
-
-        <div id="screen-lessons" class="screen">
-            <h2 id="lesson-screen-title">ជ្រើសរើសមេរៀនដែលចង់លេង</h2>
-            <div class="grid-list" id="lesson-list"></div>
-            <button class="btn" style="background: #6c757d; box-shadow: 0 8px 0 #495057;" onclick="goBack('screen-grades')">ត្រឡប់ក្រោយ</button>
-        </div>
-
-        <div id="screen-quiz" class="screen">
-            <div class="quiz-header">
-                <div id="quiz-status-round">លំហាត់ទី៖ 1/10</div>
-                <div id="quiz-status-score">ពិន្ទុ៖ 0</div>
-            </div>
-
-            <div id="multiplayer-buzzers" style="display: none;">
-                <p style="font-weight: bold; margin-bottom: 10px; color: #55s;">អ្នកណាគិតឃើញមុន ចុចរូបសញ្ញារបស់ខ្លួនដើម្បីដណ្តើមសិទ្ធិឆ្លើយ!</p>
-                <div class="buzzer-container">
-                    <div class="buzzer buzzer-p1" id="buzz-p1" onclick="playerBuzz(1)">
-                        <i class="fa-solid fa-circle"></i>
-                    </div>
-                    <div class="buzzer buzzer-p2" id="buzz-p2" onclick="playerBuzz(2)">
-                        <i class="fa-solid fa-triangle"></i>
-                    </div>
+            <div id="multi-name-input" style="display: none;">
+                <div class="input-group">
+                    <label for="p1-name-multi">ឈ្មោះអ្នកលេងទី ១ (ពណ៌ក្រហម 🔴)៖</label>
+                    <input type="text" id="p1-name-multi" placeholder="ឧទាហរណ៍៖ រី ធីតា">
                 </div>
-                <div id="buzz-announcement" style="font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; color: var(--accent);"></div>
+                <div class="input-group">
+                    <label for="p2-name-multi">ឈ្មោះអ្នកលេងទី ២ (ពណ៌បៃតង 🟢)៖</label>
+                    <input type="text" id="p2-name-multi" placeholder="ឧទាហរណ៍៖ ឈុំ សម័យ">
+                </div>
+            </div>
+            <button class="btn" onclick="submitNames()">បន្តទៅមុខទៀត</button>
+            <button class="btn btn-secondary" onclick="goBack('home')">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <!-- SCREEN 3: CLASS SELECTION -->
+        <div id="screen-class" class="screen">
+            <h2 style="text-align: center;">ជ្រើសរើសថ្នាក់</h2>
+            <div class="grid-container">
+                <div class="grid-item" onclick="selectClass(1)">ថ្នាក់ទី១</div>
+                <div class="grid-item" onclick="selectClass(2)">ថ្នាក់ទី២</div>
+                <div class="grid-item" onclick="selectClass(3)">ថ្នាក់ទី៣</div>
+                <div class="grid-item" onclick="selectClass(4)">ថ្នាក់ទី៤</div>
+                <div class="grid-item" onclick="selectClass(5)">ថ្នាក់ទី៥</div>
+                <div class="grid-item" onclick="selectClass(6)">ថ្នាក់ទី៦</div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 30px;" onclick="goBack('name')">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <!-- SCREEN 4: LESSON SELECTION -->
+        <div id="screen-lesson" class="screen">
+            <h2 id="lesson-title" style="text-align: center;">ជ្រើសរើសមេរៀន</h2>
+            <p style="text-align: center; color: #2ecc71; font-size: 14px;">* មេរៀនពណ៌បៃតងមានលំហាត់អាចលេងបាន</p>
+            <div class="lesson-list" id="lessons-container"></div>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="goBack('class')">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <!-- SCREEN 5: GAME ARENA -->
+        <div id="screen-game" class="screen">
+            <div class="game-header">
+                <span id="game-info-lesson">មេរៀន</span>
+                <span id="game-info-qnum">លំហាត់ទី៖ 1/10</span>
             </div>
 
-            <div class="question-box" id="question-text">សំណួរនៅទីនេះ...</div>
-            
+            <div id="buzzer-area" class="buzz-container" style="display: none;">
+                <div id="buzz-p1" class="buzz-box p1" onclick="playerBuzz(1)">
+                    <span id="buzz-p1-name">អ្នកលេង ១</span>
+                    <div class="shape-indicator">🔴 រង្វង់</div>
+                </div>
+                <div id="buzz-p2" class="buzz-box p2" onclick="playerBuzz(2)">
+                    <span id="buzz-p2-name">អ្នកលេង ២</span>
+                    <div class="shape-indicator">📐 ត្រីកោណ</div>
+                </div>
+            </div>
+
+            <div id="turn-msg" class="turn-indicator" style="display: none;">សូមជ្រើសរើសចម្លើយ!</div>
+
+            <div class="question-box" id="question-text">សំណួរនឹងបង្ហាញនៅទីនេះ</div>
+
             <div class="options-grid" id="options-container">
-                </div>
+                <button class="option-btn" onclick="selectOption('ក')">ក. </button>
+                <button class="option-btn" onclick="selectOption('ខ')">ខ. </button>
+                <button class="option-btn" onclick="selectOption('គ')">គ. </button>
+                <button class="option-btn" onclick="selectOption('ឃ')">ឃ. </button>
+            </div>
+
+            <button id="end-match-btn" class="btn" style="margin-top: 30px; display: none; background: #e74c3c;" onclick="endMatch()">បញ្ចប់ការប្រកួត</button>
         </div>
 
-        <div id="screen-result" class="screen">
-            <div id="victory-icon"></div>
-            <h2>លទ្ធផលការប្រកួត</h2>
+        <!-- SCREEN 6: RESULTS -->
+        <div id="screen-results" class="screen">
+            <h2 style="text-align: center; font-family: 'Moul'; color: #2a5298;">លទ្ធផលនៃការប្រកួត</h2>
             
-            <table class="result-table" id="score-table-view">
-                </table>
-
-            <h3 style="text-align: left; margin-top: 20px;"><i class="fa-solid fa-list-check"></i> បញ្ជាក់សំណួរ និងចម្លើយឡើងវិញ៖</h3>
-            <div class="review-section" id="review-container"></div>
-
-            <button class="btn" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> លេងម្តងទៀត</button>
-        </div>
-
-    </div>
-
-    <script>
-        // Data Repository
-        const gradesData = {
-            1: ["ទំហំ", "ទីតាំង", "ចំនួន ១ ដល់ ៥", "ចំនួន ០ ដល់ ១០", "ការប្រៀបធៀបចំនួន", "វិធីបូកនិងវិធីដក", "វិធីបូក វិធីដកចំនួនដែលមានលេខ ១ខ្ទង់...", "ចំណែក..", "ធរណីមាត្រ", "ចំនួន ១០ ដល់២០", "វិធីបូក វិធីដកចំនួនដល់ ២០", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "ពេលវេលា", "ក្រាបរូបភាព", "ចំនួននិងតម្លៃលេខតាមខ្ទង់", "រូបិយវត្ថុ", "លំនាំគំរូ"],
-            2: ["ចំនួនដល់ ១០០០", "ការប្រៀបធៀបចំនួន", "វិធីបូកចំនួនមានលេខ ២ខ្ទង់", "វិធីដកចំនួនមានលេខ ២ខ្ទង់", "វិធីគុណ", "ប្រភាគ", "វិធីចែក", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "វិធីបូកចំនួនមានលេខ ៣ខ្ទង់", "វិធីដកចំនួនមានលេខ ៣ខ្ទង់នឹង ២ខ្ទង់.", "រូបិយវត្ថុ...", "ធរណីមាត្រ", "ពេលវេលា..", "ទិន្នន័យ.", "លំនាំគំរូ"],
-            3: ["ចំនួនដល់ 10 000", "ទម្ងន់", "វិធីបូក", "រូបិយវត្ថុ", "ប្រវែង", "វិធីដក", "មាឌនិងចំណុះ", "ពេលវេលា", "វិធីគុណ", "ធរណីមាត្រ", "វិធីចែក..", "ប្រភាគ", "ក្រាបរូបភាព លនាគរ ឱកាស"],
-            4: ["ចំនួន", "ប្រភាគ.", "វិធីបូក.", "រូបធរណីមាត្រ", "ទម្ងន់", "វិធីដក.", "រូបិយវត្ថុ..", "វិធីគុណ..", "វិធីចែក.", "ពេលវេលា.", "ប្រវែង.", "ចំនួនទសភាគ.", "វិធីបូកចំនួនទសភាគ.", "វិធីដកចំនួនទសភាគ.", "មុំ.. 15:", "បន្ទាត់កែងនិងបន្ទាត់.........", "ស្ថិតិ.."],
-            5: ["ចំនួន", "វិធីគុណ...", "វិធីចែក", "ប្រមាណវិធីមានវង់ក្រចក.", "ផលធៀប និងភាគរយ..", "ស្ថិតិ.", "ចំនួនចម្រុះ៖.", "ចំនួនទសភាគ.", "វិធីបូក វិធីដកចំនួនទសភាគ..", "វិធីគុណចំនួនទសភាគ...", "ប្រភាគ", "រូបិយវត្ថុ", "រង្វាស់ប្រវែង"],
-            6: ["ចំនួន", "ចំនួនទសភាគ", "វិធីបូក និងវិធីដកចំនួនទសភាគ", "កន្លះបន្ទាត់ពុះមុំ និងសំណង់មុំ", "ការជំនួសលេខដោយអក្សរ", "បរិមាត្រ", "ផ្ទៃក្រឡា", "វិធីគុណ និងវិធីចែកចំនួនទសភាគ", "តួចែករួមធំបំផុត- ពហុគុណរួមតូចបំផុត", "វិធីបូក និងវិធីដកប្រភាគ", "វិធីគុណ និងវិធីចែកប្រភាគ.", "ផលធៀប", "សមាមាត្រ", "ល្បឿន", "ប្រមាណវិធីលើចំនួនចម្រុះ.", "ភាគរយ", "ការប្រាក់", "ស្ថិតិ", "ប្រមាណវិធីលើរង្វាស់ពេល", "មាឌ និងផ្ទៃក្រឡាសូលីត"]
-        };
-
-        const g5m1Questions = [
-            { q: "1. សរសេរជាពាក្យអានតាមថ្នាក់ នៃចំនួន 325,875។", options: { ក: "បីរយម្ភៃប្រាំលាន ប្រាំបីរយចិតសិបប្រាំ", ខ: "បីសែនពីរម៉ឺនប្រាំពាន់ ប្រាំបីរយចិតសិបប្រាំ", គ: "បីលានម្ភៃប្រាំសែន ប្រាំបីរយចិតសិបប្រាំ", ឃ: "បីម៉ឺនពីរពាន់ប្រាំរយ ប្រាំបីរយចិតសិបប្រាំ" }, correct: "ខ" },
-            { q: "2. សរសេរល្បះ «ប្រាំពីរលានបីសែនពីរម៉ឺនមួយរយម្ភៃប្រាំមួយ» ជាចំនួន។", options: { ក: "7,302,126", ខ: "732,012,6", គ: "7,320,126", ឃ: "73,200,126" }, correct: "គ" },
-            { q: "3. ប្រៀបធៀបចំនួន 3,251,820 និង 426,875។", options: { ក: "3,251,820 < 426,875", ខ: "3,251,820 = 426,875", គ: "3,251,820 > 426,875", ឃ: "3,251,820 ≥ 426,875" }, correct: "គ" },
-            { q: "4. រៀបលំដាប់ពីតូចទៅធំ៖ 5,648,310 ; 6,548,601 ; 5,648,402 ; 5,648,837។", options: { ក: "6,548,601 ; 5,648,837 ; 5,648,402 ; 5,648,310", ខ: "5,648,310 ; 5,648,402 ; 5,648,837 ; 6,548,601", គ: "5,648,310 ; 5,648,837 ; 5,648,402 ; 6,548,601", ឃ: "5,648,402 ; 5,648,310 ; 5,648,837 ; 6,548,601" }, correct: "ខ" },
-            { q: "5. សរសេរជាទម្រង់ពង្រាយនៃចំនួន 3,264,087។", options: { ក: "3,000,000 + 200,000 + 60,000 + 4,000 + 80 + 7", ខ: "300,000 + 20,000 + 6,000 + 400 + 80 + 7", គ: "3,000,000 + 260,000 + 4,000 + 87", ឃ: "3,000,000 + 200,000 + 60,000 + 4,000 + 800 + 7" }, correct: "ក" },
-            { q: "6. បង្កើតចំនួនតូចបំផុតដោយប្រើប័ណ្ណលេខ៖ 5, 3, 7, 2, 0, 8, 1។", options: { ក: "0,123,578", ខ: "1,023,578", គ: "1,235,780", ឃ: "8,753,210" }, correct: "ខ" },
-            { q: "7. តម្លៃមធ្យមនៃ 20 ; 35 ; 37 ; 65 ; 0 ; 73 គឺ៖", options: { ក: "46", ខ: "38.33", គ: "33", ឃ: "38" }, correct: "ឃ" },
-            { q: "8. តម្លៃមធ្យមនៃ 45 ; 620 ; 345 ; 400 ; 130 គឺ៖", options: { ក: "308", ខ: "385", គ: "1,540", ឃ: "310" }, correct: "ក" },
-            { q: "9. រថយន្ត ១ គ្រឿងដឹកស្រូវបាន 36 បាវ និងរថយន្ត 4 គ្រឿងទៀតដឹកស្រូវបាន 45 បាវក្នុងមួយគ្រឿង។ តើរថយន្តមួយគ្រឿងដឹកស្រូវជាមធ្យមបានចំនួនប៉ុន្មានបាវ?", options: { ក: "40.5 បាវ", ខ: "43 បាវ", គ: "45 បាវ", ឃ: "10.8 បាវ" }, correct: "ខ" },
-            { q: "10. ប្រជាពលរដ្ឋនៅឃុំមួយកើនឡើងតាមឆ្នាំ៖ ឆ្នាំទី 1 កើន 95 នាក់, ឆ្នាំទី 2 កើន 80 នាក់, ឆ្នាំទី 3 កើន 74 នាក់។ តើក្នុងមួយឆ្នាំកើនជាមធ្យមប៉ុន្មាននាក់?", options: { ក: "83 នាក់", ខ: "249 នាក់", គ: "85 នាក់", ឃ: "124.5នាក់" }, correct: "ក" }
-        ];
-
-        // Game State Variables
-        let gameMode = 'single'; 
-        let player1Name = 'អ្នកលេង ១';
-        let player2Name = 'អ្នកលេង ២';
-        let selectedGrade = null;
-        let selectedLesson = null;
-        
-        let currentQuestionIndex = 0;
-        let p1CorrectCount = 0;
-        let p2CorrectCount = 0;
-        let p1WrongCount = 0;
-        let p2WrongCount = 0;
-        let p1Score = 0;
-        let p2Score = 0;
-        
-        let activeBuzzerPlayer = null; // null, 1, or 2
-        let reviewData = [];
-
-        // Navigation Engine
-        function showScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-        }
-
-        function goBack(screenId) {
-            showScreen(screenId);
-        }
-
-        // Mode Logic
-        function selectMode(mode) {
-            gameMode = mode;
-            if(mode === 'single') {
-                showScreen('screen-name-single');
-            } else {
-                showScreen('screen-name-team');
-            }
-        }
-
-        function saveNamesSingle() {
-            const input = document.getElementById('p1-name-single').value.trim();
-            player1Name = input || 'អ្នកលេង ១';
-            buildGradeSelection();
-        }
-
-        function saveNamesTeam() {
-            const input1 = document.getElementById('p1-name-team').value.trim();
-            const input2 = document.getElementById('p2-name-team').value.trim();
-            player1Name = input1 || 'រី ធីតា';
-            player2Name = input2 || 'ឈុំ សម័យ';
-            buildGradeSelection();
-        }
-
-        // Build Grade Screen
-        function buildGradeSelection() {
-            const container = document.getElementById('grade-list');
-            container.innerHTML = '';
-            Object.keys(gradesData).forEach(grade => {
-                const item = document.createElement('div');
-                item.className = 'grid-item';
-                item.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> ថ្នាក់ទី${grade}`;
-                item.onclick = () => selectGrade(grade);
-                container.appendChild(item);
-            });
-            showScreen('screen-grades');
-        }
-
-        // Build Lesson Screen
-        function selectGrade(grade) {
-            selectedGrade = grade;
-            document.getElementById('lesson-screen-title').innerText = `ថ្នាក់ទី${grade} - ជ្រើសរើសមេរៀន`;
-            const container = document.getElementById('lesson-list');
-            container.innerHTML = '';
-            
-            gradesData[grade].forEach((lesson, index) => {
-                const item = document.createElement('div');
-                item.className = 'grid-item';
-                item.innerHTML = `មេរៀនទី ${index + 1}. ${lesson}`;
-                item.onclick = () => selectLesson(index + 1, lesson);
-                container.appendChild(item);
-            });
-            showScreen('screen-lessons');
-        }
-
-        // Init Game Round
-        function selectLesson(lessonNumber, lessonName) {
-            selectedLesson = lessonNumber;
-            
-            // លក្ខខណ្ឌកម្រិតសាកល្បង៖ មានតែ ថ្នាក់ទី៥ មេរៀនទី១ ប៉ុណ្ណោះដែលមានសំណួរ
-            if(selectedGrade == 5 && lessonNumber == 1) {
-                startQuiz();
-            } else {
-                alert("មេរៀននេះមិនទាន់បានបញ្ចូលលំហាត់ទេ។ សូមរង់ចាំការអភិវឌ្ឍនៅពេលក្រោយ! (អនុញ្ញាតឱ្យលេងសាកល្បងតែថ្នាក់ទី៥ មេរៀនទី១ ប៉ុណ្ណោះ)");
-            }
-        }
-
-        function startQuiz() {
-            currentQuestionIndex = 0;
-            p1CorrectCount = 0; p2CorrectCount = 0;
-            p1WrongCount = 0; p2WrongCount = 0;
-            p1Score = 0; p2Score = 0;
-            reviewData = [];
-            
-            if(gameMode === 'team') {
-                document.getElementById('multiplayer-buzzers').style.display = 'block';
-            } else {
-                document.getElementById('multiplayer-buzzers').style.display = 'none';
-            }
-            
-            loadQuestion();
-            showScreen('screen-quiz');
-        }
-
-        function loadQuestion() {
-            activeBuzzerPlayer = null;
-            document.getElementById('buzz-announcement').innerText = '';
-            
-            // Reset Buzzers visual
-            document.getElementById('buzz-p1').classList.remove('active-buzz', 'disabled');
-            document.getElementById('buzz-p2').classList.remove('active-buzz', 'disabled');
-
-            const qData = g5m1Questions[currentQuestionIndex];
-            document.getElementById('quiz-status-round').innerText = `លំហាត់ទី៖ ${currentQuestionIndex + 1}/10`;
-            
-            if(gameMode === 'single') {
-                document.getElementById('quiz-status-score').innerText = `ពិន្ទុ៖ ${p1Score}`;
-            } else {
-                document.getElementById('quiz-status-score').innerText = `${player1Name}: ${p1Score} | ${player2Name}: ${p2Score}`;
-            }
-
-            document.getElementById('question-text').innerText = qData.q;
-            
-            const optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = '';
-            
-            Object.keys(qData.options).forEach(key => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.innerText = `${key}. ${qData.options[key]}`;
-                btn.onclick = () => handleAnswerSelect(key);
-                
-                // បើសិនជាលេងជាដៃគូ ត្រូវចុចដណ្តើមសិទ្ធិជាមុនសិន ទើបអាចជ្រើសរើសចម្លើយបាន
-                if(gameMode === 'team') {
-                    btn.disabled = true;
-                }
-                
-                optionsContainer.appendChild(btn);
-            });
-        }
-
-        // Buzzer Trigger
-        function playerBuzz(playerNum) {
-            if(activeBuzzerPlayer !== null) return; 
-            
-            activeBuzzerPlayer = playerNum;
-            const activeName = playerNum === 1 ? player1Name : player2Name;
-            
-            document.getElementById('buzz-announcement').innerText = `🔔 ${activeName} មានសិទ្ធិឆ្លើយមុន!`;
-            
-            document.getElementById('buzz-p1').classList.add('disabled');
-            document.getElementById('buzz-p2').classList.add('disabled');
-            document.getElementById(`buzz-${playerNum === 1 ? 'p1' : 'p2'}`).classList.remove('disabled');
-            document.getElementById(`buzz-${playerNum === 1 ? 'p1' : 'p2'}`).classList.add('active-buzz');
-
-            // អនុញ្ញាតឱ្យជ្រើសរើសចម្លើយ
-            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false);
-        }
-
-        // Selection Engine
-        function handleAnswerSelect(selectedKey) {
-            const qData = g5m1Questions[currentQuestionIndex];
-            const isCorrect = selectedKey === qData.correct;
-            
-            if(gameMode === 'single') {
-                if(isCorrect) {
-                    p1Score += 1;
-                    p1CorrectCount++;
-                } else {
-                    p1WrongCount++;
-                }
-                reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player1Name });
-            } else {
-                // របៀបគណនាពិន្ទុជាដៃគូ
-                if(activeBuzzerPlayer === 1) {
-                    if(isCorrect) {
-                        p1Score += 1;
-                        p1CorrectCount++;
-                    } else {
-                        p2Score += 1; // ផ្ដល់ឱ្យដៃគូស្វ័យប្រវត្ត
-                        p1WrongCount++;
-                        p2CorrectCount++; 
-                    }
-                    reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player1Name });
-                } else if(activeBuzzerPlayer === 2) {
-                    if(isCorrect) {
-                        p2Score += 1;
-                        p2CorrectCount++;
-                    } else {
-                        p1Score += 1; // ផ្ដល់ឱ្យដៃគូស្វ័យប្រវត្ត
-                        p2WrongCount++;
-                        p1CorrectCount++;
-                    }
-                    reviewData.push({ q: qData.q, selected: selectedKey, correct: qData.correct, player: player2Name });
-                }
-            }
-
-            // Next steps
-            currentQuestionIndex++;
-            if(currentQuestionIndex < 10) {
-                loadQuestion();
-            } else {
-                showScoreboard();
-            }
-        }
-
-        // Final Scoreboard Screen
-        function showScoreboard() {
-            showScreen('screen-result');
-            
-            const table = document.getElementById('score-table-view');
-            const victoryDiv = document.getElementById('victory-icon');
-            table.innerHTML = '';
-            victoryDiv.innerHTML = '';
-
-            if(gameMode === 'single') {
-                table.innerHTML = `
-                    <tr>
-                        <th>ឈ្មោះអ្នកប្រកួត</th>
-                        <th>ចំនួនត្រឹមត្រូវ</th>
-                        <th>ចំនួនខុស</th>
-                        <th>ពិន្ទុទទួលបាន</th>
-                    </tr>
-                    <tr>
-                        <td>${player1Name}</td>
-                        <td style="color:green;">${p1CorrectCount}</td>
-                        <td style="color:red;">${p1WrongCount}</td>
-                        <td style="font-weight:bold; color:var(--accent);">${p1Score}/10</td>
-                    </tr>
-                `;
-                if(p1Score >= 5) {
-                    victoryDiv.innerHTML = '<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>ជោគជ័យ! អ្នកធ្វើបានល្អណាស់!</h3>';
-                }
-            } else {
-                // លក្ខខណ្ឌឈ្នះចាញ់២នាក់
-                let p1Status = "ស្មើគ្នា";
-                let p2Status = "ស្មើគ្នា";
-                let p1Class = "status-lose";
-                let p2Class = "status-lose";
-
-                if(p1Score > p2Score) {
-                    p1Status = "ឈ្នះ"; p2Status = "ចាញ់";
-                    p1Class = "status-win"; p2Class = "status-lose";
-                    victoryDiv.innerHTML = `<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>អ្នកឈ្នះគឺ៖ ${player1Name} 🏆</h3>`;
-                } else if(p2Score > p1Score) {
-                    p1Status = "ចាញ់"; p2Status = "ឈ្នះ";
-                    p1Class = "status-lose"; p2Class = "status-win";
-                    victoryDiv.innerHTML = `<div class="trophy"><i class="fa-solid fa-trophy"></i></div><h3>អ្នកឈ្នះគឺ៖ ${player2Name} 🏆</h3>`;
-                } else {
-                    victoryDiv.innerHTML = '<h3>លទ្ធផលប្រកួត៖ ស្មើគ្នា! 🤝</h3>';
-                }
-
-                table.innerHTML = `
+            <table class="result-table">
+                <thead>
                     <tr>
                         <th>ឈ្មោះអ្នកប្រកួត</th>
                         <th>ឈ្នះឬចាញ់</th>
@@ -639,41 +498,643 @@
                         <th>ចំនួនខុស</th>
                         <th>ពិន្ទុ</th>
                     </tr>
+                </thead>
+                <tbody id="results-table-body"></tbody>
+            </table>
+
+            <h3 style="margin-top: 25px;">ពិនិត្យសំណួរនិងចម្លើយឡើងវិញ៖</h3>
+            <div class="review-container" id="review-list"></div>
+
+            <button class="btn" onclick="resetGame()">លេងឡើងវិញ</button>
+        </div>
+    </main>
+
+    <!-- AUDIO & FIREWORKS SCRIPT -->
+    <script>
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+        let victoryInterval = null;
+
+        // Fireworks variables
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+        let particles = [];
+        let fireworksAnimId = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.1) {
+            if (!audioCtx || !isMusicPlaying) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function startMelodyLoop() {
+            const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
+            const melody = [0, 2, 4, 2, 4, 6, 7, 5, 4, 2, 0, 4, 2, 2, 4, 7];
+            let step = 0;
+
+            musicInterval = setInterval(() => {
+                if (!isMusicPlaying) return;
+                let noteIdx = melody[step % melody.length];
+                let freq = notes[noteIdx];
+                playTone(freq, 0.25, 'triangle', 0.08);
+                if(step % 4 === 0) {
+                    playTone(notes[0]/2, 0.4, 'sine', 0.15);
+                }
+                step++;
+            }, 300);
+        }
+
+        function startVictoryMusic() {
+            if (!isMusicPlaying) return;
+            const victoryNotes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            let idx = 0;
+            victoryInterval = setInterval(() => {
+                if (!isMusicPlaying) return;
+                let freq = victoryNotes[idx % victoryNotes.length];
+                let waveType = idx % 2 === 0 ? 'sawtooth' : 'square';
+                playTone(freq, 0.18, waveType, 0.1);
+                idx++;
+            }, 150);
+        }
+
+        function stopAllMusicLoops() {
+            clearInterval(musicInterval);
+            clearInterval(victoryInterval);
+        }
+
+        function toggleMusic() {
+            initAudio();
+            const btn = document.getElementById('musicToggle');
+            if (!isMusicPlaying) {
+                isMusicPlaying = true;
+                btn.innerText = "⏸️ បិទភ្លេង";
+                btn.style.background = "#e74c3c";
+                if(audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                startMelodyLoop();
+                playTone(523.25, 0.1, 'sine', 0.1);
+            } else {
+                isMusicPlaying = false;
+                btn.innerText = "🎵 បើកភ្លេង";
+                btn.style.background = "rgba(255, 255, 255, 0.2)";
+                stopAllMusicLoops();
+            }
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.15, 'sine', 0.15);
+            setTimeout(() => playTone(659.25, 0.15, 'sine', 0.15), 100);
+            setTimeout(() => playTone(783.99, 0.3, 'sine', 0.2), 200);
+        }
+
+        function playWrongSound() {
+            playTone(220.00, 0.2, 'sawtooth', 0.15);
+            setTimeout(() => playTone(196.00, 0.3, 'sawtooth', 0.15), 150);
+        }
+
+        function playBuzzSound() {
+            playTone(440, 0.1, 'square', 0.12);
+        }
+
+        class Firework {
+            constructor(sx, sy, tx, ty) {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.distanceToTarget = Math.hypot(tx - sx, ty - sy);
+                this.distanceTraveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 4;
+                this.acceleration = 1.05;
+                this.brightness = Math.random() * 50 + 50;
+                this.targetRadius = 1;
+            }
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.acceleration;
+                let vx = Math.cos(this.angle) * this.speed;
+                let vy = Math.sin(this.angle) * this.speed;
+                this.distanceTraveled = Math.hypot(this.x - this.sx, this.y - this.sy);
+                if (this.distanceTraveled >= this.distanceToTarget) {
+                    createParticles(this.tx, this.ty);
+                    fireworks.splice(index, 1);
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = 'hsl(' + Math.random() * 360 + ', 100%, ' + this.brightness + '%)';
+                ctx.stroke();
+            }
+        }
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = 5;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 10 + 2;
+                this.friction = 0.95;
+                this.gravity = 1;
+                this.hue = Math.random() * 360;
+                this.brightness = Math.random() * 50 + 50;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.015;
+            }
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+                if (this.alpha <= 0) {
+                    particles.splice(index, 1);
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = 'hsla(' + this.hue + ', 100%, ' + this.brightness + '%, ' + this.alpha + ')';
+                ctx.stroke();
+            }
+        }
+
+        function createParticles(x, y) {
+            let particleCount = 30;
+            while (particleCount--) {
+                particles.push(new Particle(x, y));
+            }
+        }
+
+        function loopFireworks() {
+            fireworksAnimId = requestAnimationFrame(loopFireworks);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            let i = fireworks.length;
+            while (i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+
+            let j = particles.length;
+            while (j--) {
+                particles[j].draw();
+                particles[j].update(j);
+            }
+
+            if (Math.random() < 0.05) {
+                fireworks.push(new Firework(canvas.width / 2, canvas.height, Math.random() * canvas.width, Math.random() * canvas.height / 2));
+            }
+        }
+
+        function startFireworks() {
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (!fireworksAnimId) {
+                loopFireworks();
+            }
+        }
+
+        function stopFireworks() {
+            canvas.style.display = 'none';
+            cancelAnimationFrame(fireworksAnimId);
+            fireworksAnimId = null;
+            fireworks = [];
+            particles = [];
+        }
+    </script>
+
+    <!-- GAME CODE -->
+    <script>
+        const lessonsData = {
+            1: ["ទំហំ", "ទីតាំង", "ចំនួន ១ ដល់ ៥", "ចំនួន ០ ដល់ ១០", "ការប្រៀបធៀបចំនួន", "វិធីបូកនិងវិធីដក", "វិធីបូក វិធីដកចំនួនដែលមានលេខ ១ខ្ទង់...", "ចំណែក..", "ធរណីមាត្រ", "ចំនួន ១០ ដល់២០", "វិធីបូក វិធីដកចំនួនដល់ ២០", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "ពេលវេលា", "ក្រាបរូបភាព", "ចំនួននិងតម្លៃលេខតាមខ្ទង់", "រូបិយវត្ថុ", "លំនាំគំរូ"],
+            2: ["ចំនួនដល់ ១០០᱐", "ការប្រៀបធៀបចំនួន", "វិធីបូកចំនួនមានលេខ ២ខ្ទង់", "វិធីដកចំនួនមានលេខ ២ខ្ទង់", "វិធីគុណ", "ប្រភាគ", "វិធីចែក", "ប្រវែង", "ទម្ងន់", "ចំណុះ", "វិធីបូកចំនួនមានលេខ ៣ខ្ទង់", "វិធីដកចំនួនមានលេខ ៣ខ្ទង់នឹង ២ខ្ទង់.", "រូបិយវត្ថុ...", "ធរណីមាត្រ", "ពេលវេលា..", "ទិន្នន័យ.", "លំនាំគំរូ"],
+            3: ["ចំនួនដល់ 10 000", "ទម្ងន់", "វិធីបូក", "រូបិយវត្ថុ", "ប្រវែង", "វិធីដក", "មាឌនិងចំណុះ", "ពេលវេលា", "វិធីគុណ", "ធរណីមាត្រ", "វិធីចែក..", "ប្រភាគ", "ក្រាបរូបភាព លនាគរ ឱកាស"],
+            4: ["ចំនួន", "ប្រភាគ.", "វិធីបូក.", "រូបធរណីមាត្រ", "ទម្ងន់", "វិធីដក.", "រូបិយវត្ថុ..", "វិធីគុណ..", "វិធីចែក.", "ពេលវេលា.", "ប្រវែង.", "ចំនួនទសភាគ.", "វិធីបូកចំនួនទសភាគ.", "វិធីដកចំនួនទសភាគ.", "មុំ.. 15:", "បន្ទាត់កែងនិងបន្ទាត់.........", "ស្ថិតិ.."],
+            5: ["ចំនួន", "វិធីគុណ...", "វិធីចែក", "ប្រមាណវិធីមានវង់ក្រចក", "ផលធៀប និងភាគរយ..", "ស្ថិតិ.", "ចំនួនចម្រុះ៖.", "ចំនួនទសភាគ.", "វិធីបូក វិធីដកចំនួនទសភាគ..", "វិធីគុណចំនួនទសភាគ...", "ប្រភាគ", "រូបិយវត្ថុ", "រង្វាស់ប្រវែង"],
+            6: ["ចំនួន", "ចំនួនទសភាគ", "វិធីបូក និងវិធីដកចំនួនទសភាគ", "កន្លះបន្ទាត់ពុះមុំ និងសំណង់មុំ", "ការជំនួសលេខដោយអក្សរ", "បរិមាត្រ", "ផ្ទៃក្រឡា", "វិធីគុណ និងវិធីចែកចំនួនទសភាគ", "តួចែករួមធំបំផុត- ពហុគុណរួមតូចបំផុត", "វិធីបូក និងវិធីដកប្រភាគ", "វិធីគុណ និងវិធីចែកប្រភាគ.", "ផលធៀប", "សមាមាត្រ", "ល្បឿន", "ប្រមាណវិធីលើចំនួនចម្រុះ.", "ភាគរយ", "ការប្រាក់", "ស្ថិតិ", "ប្រមាណវិធីលើរង្វាស់ពេល", "មាឌ និងផ្ទៃក្រឡាសូលីត"]
+        };
+
+        const questionsBank = {
+            "5-1": [
+                {q: "សរសេរជាពាក្យអានតាមថ្នាក់ នៃចំនួន 325,875។", a: "ក. បីរយម្ភៃប្រាំលាន ប្រាំបីរយចិតសិបប្រាំ", b: "ខ. បីសែនពីរម៉ឺនប្រាំពាន់ ប្រាំបីរយចិតសិបប្រាំ", c: "គ. បីលានម្ភៃប្រាំសែន ប្រាំបីរយចិតសិបប្រាំ", d: "ឃ. បីម៉ឺនពីរពាន់ប្រាំរយ ប្រាំបីរយចិតសិបប្រាំ", correct: "ខ"},
+                {q: "សរសេរល្បះ «ប្រាំពីរលានបីសែនពីរម៉ឺនមួយរយម្ភៃប្រាំពីរលានបីសែនពីរម៉ឺនមួយរយម្ភៃប្រាំពីរលានបីសែនពីរម៉ឺនមួយរយម្ភៃប្រាំមួយ» ជាចំនួន។", a: "ក. 7,302,126", b: "ខ. 732,012,6", c: "គ. 7,320,126", d: "ឃ. 73,200,126", correct: "គ"},
+                {q: "ប្រៀបធៀបចំនួន 3,251,820 និង 426,875។", a: "ក. 3,251,820 < 426,875", b: "ខ. 3,251,820 = 426,875", c: "គ. 3,251,820 > 426,875", d: "ឃ. 3,251,820 ≥ 426,875", correct: "គ"},
+                {q: "រៀបលំដាប់ពីតូចទៅធំ៖ 5,648,310 ; 6,548,601 ; 5,648,402 ; 5,648,837។", a: "ក. 6,548,601 ; 5,648,837 ; 5,648,402 ; 5,648,310", b: "ខ. 5,648,310 ; 5,648,402 ; 5,648,837 ; 6,548,601", c: "គ. 5,648,310 ; 5,648,837 ; 5,648,402 ; 6,548,601", d: "ឃ. 5,648,402 ; 5,648,310 ; 5,648,837 ; 6,548,601", correct: "ខ"},
+                {q: "សរសេរជាទម្រង់ពង្រាយនៃចំនួន 3,264,087។", a: "ក. 3,000,000 + 200,000 + 60,000 + 4,000 + 80 + 7", b: "ខ. 300,000 + 20,000 + 6,000 + 400 + 80 + 7", c: "គ. 3,000,000 + 260,000 + 4,000 + 87", d: "ឃ. 3,000,000 + 200,000 + 60,000 + 4,000 + 800 + 7", correct: "ក"},
+                {q: "បង្កើតចំនួនតូចបំផុតដោយប្រើប័ណ្ណលេខ៖ 5, 3, 7, 2, 0, 8, 1។", a: "ក. 0,123,578", b: "ខ. 1,023,578", c: "គ. 1,235,780", d: "ឃ. 8,753,210", correct: "ខ"},
+                {q: "តម្លៃមធ្យមនៃ 20 ; 35 ; 37 ; 65 ; 0 ; 73 គឺ៖", a: "ក. 46", b: "ខ. 38.33", c: "គ. 33", d: "ឃ. 38", correct: "ឃ"},
+                {q: "តម្លៃមធ្យមនៃ 45 ; 620 ; 345 ; 400 ; 130 គឺ៖", a: "ក. 308", b: "ខ. 385", c: "គ. 1,540", d: "ឃ. 310", correct: "ក"},
+                {q: "រថយន្ត ១ គ្រឿងដឹកស្រូវបាន 36 បាវ និងរថយន្ត 4 គ្រឿងទៀតដឹកស្រូវបាន 45 បាវក្នុងមួយគ្រឿង។ តើរថយន្តមួយគ្រឿងដឹកស្រូវជាមធ្យមបានចំនួនប៉ុន្មានបាវ?", a: "ក. 40.5 បាវ", b: "ខ. 43 បាវ", c: "គ. 45 បាវ", d: "ឃ. 10.8 បាវ", correct: "ខ"},
+                {q: "ប្រជាពលរដ្ឋនៅឃុំមួយកើនឡើងតាមឆ្នាំ៖ ឆ្នាំទី 1 កើន 95 នាក់, ឆ្នាំទី 2 កើន 80 នាក់, ឆ្នាំទី 3 កើន 74 នាក់។ តើក្នុងមួយឆ្នាំកើនជាមធ្យមប៉ុន្មាននាក់?", a: "ក. 83 នាក់", b: "ខ. 249 នាក់", c: "គ. 85 នាក់", d: "ឃ. 124.5 នាក់", correct: "ក"}
+            ],
+            "5-2": [
+                {q: "តើផលគុណនៃ 2 180 x 14 គឺស្មើនឹងប៉ុណ្ណមាន?", a: "ក. 30,250", b: "ខ. 30,520", c: "គ. 28,520", d: "ឃ. 31,520", correct: "ខ"},
+                {q: "តើ 1200 x 10 គឺស្មើនឹងប៉ុណ្ណមាន?", a: "ក. 1,200", b: "ខ. 10,200", c: "គ. 12,000", d: "ឃ. 120,000", correct: "គ"},
+                {q: "តើលទ្ធផលនៃ 5000 x 30 គឺ៖", a: "ក. 15,000", b: "ខ. 150,000", c: "គ. 1,500,000", d: "ឃ. 50,000", correct: "ខ"},
+                {q: "តើចន្លោះនៅសល់ជាលេខប៉ុន្មានក្នុងស្វ៊ីតលេខ៖ 20, 40, 120, ..., 2400?", a: "ក. 240", b: "ខ. 360", c: "គ. 480", d: "ឃ. 600", correct: "គ"},
+                {q: "តើចន្លោះនៅសល់ជាលេខប៉ុន្មានក្នុងស្វ៊ីតលេខ៖ 5, 10, 40, 320, ....?", a: "ក. 1,280", b: "ខ. 2,560", c: "គ. 5,120", d: "ឃ. 10,240", correct: "គ"},
+                {q: "បើយក 9 431 x 5 024 ចម្លើយគឺ៖", a: "ក. 47,381,344", b: "ខ. 47,381,434", c: "គ. 45,381,344", d: "ឃ. 47,831,344", correct: "ក"},
+                {q: "អាជីវករម្នាក់លក់សណ្ដែកបាយ 15kg ថ្លៃ 3500៛ ក្នុង 1kg និងលក់ស្ករត្នោត 26kg ថ្លៃ 2350៛ ក្នុង 1kg។ អាជីវករនោះលក់ទំនិញទាំងពីរប្រភេទបានប្រាក់សរុប៖", a: "ក. 115,000 រៀល", b: "ខ. 108,600 រៀល", c: "គ. 113,600 រៀល", d: "ឃ. 123,600 រៀល", correct: "គ"},
+                {q: "ពូម៉ៅចាក់សាំងរថយន្តរបស់គាត់ 5 លើកក្នុងមួយខែ។ ក្នុងមួយលើកគាត់ចាក់សាំង 25 លីត្រ ហើយសាំង 1 លីត្រថ្លៃ 4350៛។ តើគាត់ចំណាយលើថ្លៃសាំងអស់ប្រាក់ប៉ុន្មានរៀលក្នុងមួយខែ?", a: "ក. 543,750 រៀល", b: "ខ. 540,000 រៀល", c: "គ. 435,000 រៀល", d: "ឃ. 553,750 រៀល", correct: "ក"},
+                {q: "សាលារៀនមានសិស្សសរុប 2560 នាក់។ សិស្សប្រុសមានចំនួនច្រើនជាងសិស្សស្រី 52 នាក់។ រកចំនួនសិស្សប្រុសនិងសិស្សស្រី៖", a: "ក. ប្រុស 1,254 នាក់ និងស្រី 1,306 នាក់", b: "ខ. ប្រុស 1,306 នាក់ និងស្រី 1,254 នាក់", c: "គ. ប្រុស 1,300 នាក់ និងស្រី 1,260 នាក់", d: "ឃ. ប្រុស 1,358 នាក់ និងស្រី 1,202 នាក់", correct: "ខ"},
+                {q: "ដើម្បីរកចំនួនមធ្យមនព្វន្តយើងត្រូវ៖", a: "ក. បូកចំនួនទាំងអស់បញ្ចូលគ្នា", b: "ខ. គុណចំនួនទាំងអស់នឹងចំនួនតួបូក", c: "គ. ចែកផលបូកនៃចំនួនទាំងនោះនឹងចំនួនតួបូក", d: "ឃ. ដកចំនួនតូចជាងគេចេញពីចំនួនធំជាងគេ", correct: "គ"}
+            ],
+            "5-3": [
+                {q: "4270 ចែកនឹង 305 គឺ៖", a: "ក. 12", b: "ខ. 14", c: "គ. 15", d: "ឃ. 16", correct: "ខ"},
+                {q: "6708 ចែកនឹង 129 គឺ៖", a: "ក. 42", b: "ខ. 52", c: "គ. 62", d: "ឃ. 58", correct: "ខ"},
+                {q: "ក្នុងវិធីចែក សំណល់ត្រូវ៖", a: "ក. ធំជាងតួចែក", b: "ខ. ស្មើនឹងតួចែក", c: "គ. តូចជាងតួចែក", d: "ឃ. ធំជាងតំណាងចែក", correct: "គ"},
+                {q: "ក្នុងវិធីចែក បើតំណាងចែក និងតួចែកមានលេខ 0 នៅខាងចុងយើងអាច៖", a: "ក. បន្ថែមសូន្យនៅខាងចុង", b: "ខ. លុប 0 ចំនួនស្មើគ្នា មុននឹងធ្វើប្រមាណវិធី", c: "គ. គុណនឹង 10 ថែមទៀត", d: "ឃ. មិនបាច់ធ្វើអ្វីទាំងអស់", correct: "ខ"},
+                {q: "សំណល់នៃ 2 478 ចែក 127 គឺ៖", a: "ក. 55", b: "ខ. 65", c: "គ. 75", d: "ឃ. 45", correct: "ខ"},
+                {q: "សំណល់នៃ 5009 ចែកនឹង 530 គឺ៖", a: "ក. 239", b: "ខ. 339", c: "គ. 139", d: "ឃ. 249", correct: "ក"},
+                {q: "6000 ចែកនឹង 200 គឺ៖", a: "ក. 300", b: "ខ. 30", c: "គ. 3", d: "ឃ. 20", correct: "ខ"},
+                {q: "ឪពុកស៊ីនួនចំណាយប្រាក់ 9900៛ ទិញបានកូនមាន់ 18 ក្បាល។ ប្រសិនបើគាត់ទិញកូនមាន់ 25 ថែមទៀត។ តើគាត់ត្រូវថែមប្រាក់ប៉ុន្មានរៀលទៀត?", a: "ក. 12,500 រៀល", b: "ខ. 15,000 រៀល", c: "គ. 13,750 រៀល", d: "ឃ. 13,250 រៀល", correct: "គ"},
+                {q: "កាកបាទក្រហមកម្ពុជាចែកអង្ករ 3650 kg ឱ្យប្រជាពលរដ្ឋរងគ្រោះដោយទឹកជំនន់ចំនួន 238 គ្រួសារ។ ផលចែកគឺប្រហែល៖", a: "ក. 12 kg", b: "ខ. 15 kg", c: "គ. 20 kg", d: "ឃ. 18 kg", correct: "ខ"},
+                {q: "8910 ចែកនឹង 785 ផលចែកគត់គឺស្មើនឹង៖", a: "ក. 10", b: "ខ. 11", c: "គ. 12", d: "ឃ. 13", correct: "ខ"}
+            ],
+            "5-4": [
+                {q: "គណនា៖ 5870 + (2480 - 305) គឺ៖", a: "ក. 8,045", b: "ខ. 8,350", c: "គ. 7,945", d: "ឃ. 8,145", correct: "ក"},
+                {q: "គណនា៖ 25 x (6000 ÷ 300) គឺ៖", a: "ក. 400", b: "ខ. 500", c: "គ. 600", d: "ឃ. 250", correct: "ខ"},
+                {q: "គណនា៖ (8625 ÷ 25) + 356 គឺ៖", a: "ក. 701", b: "ខ. 711", c: "គ. 691", d: "ឃ. 721", correct: "ក"},
+                {q: "ក្នុងប្រមាណវិធីវង់ក្រចកយើងត្រូវ៖", a: "ក. ត្រូវធ្វើប្រមាណវិធីបូកមុនគេ", b: "ខ. ត្រូវធ្វើប្រមាណវិធីវង់ក្រចកមុន", c: "គ. ធ្វើពីស្តាំទៅឆ្វេង", d: "ឃ. ត្រូវធ្វើប្រមាណវិធីគុណមុនគេ", correct: "ខ"},
+                {q: "ក្នុងប្រមាណវិធីវង់ក្រចកនិងឃ្នាបយើងត្រូវ៖", a: "ក. ត្រូវធ្វើក្នុងវង់ក្រចកមុន រួចទើបធ្វើក្នុងឃ្នាប", b: "ខ. ត្រូវធ្វើក្នុងឃ្នាបមុន រួចទើបធ្វើក្នុងវង់ក្រចក", c: "គ. ធ្វើប្រមាណវិធីណាដែលស្រួលមុន", d: "ឃ. ធ្វើពីឆ្វេងទៅស្តាំជាលំដាប់", correct: "ក"},
+                {q: "គណនា៖ 235 + [(54 x 35) + (120 x 15)] ចម្លើយគឺ៖", a: "ក. 3,825", b: "ខ. 4,025", c: "គ. 3,925", d: "ឃ. 3,795", correct: "គ"},
+                {q: "គណនា៖ [(84 x 35) + (25 x 10) + (18 x 12)] - 2 500 ចម្លើយគឺ៖", a: "ក. 806", b: "ខ. 906", c: "គ. 1,006", d: "ឃ. 956", correct: "ខ"},
+                {q: "ធុងមានប្រេង 200 លីត្រ។ គេបូមចេញ 3 លើក។ លើកទី1 អស់ 30 លីត្រ។ លើកទី2 អស់ 25 លីត្រ និងលើកទី3 អស់ 15 លីត្រ។ តើធុងសាំងនៅសល់ប្រេងប៉ុន្មានលីត្រ?", a: "ក. 130 លីត្រ", b: "ខ. 140 លីត្រ", c: "គ. 120 លីត្រ", d: "ឃ. 150 លីត្រ", correct: "ក"},
+                {q: "សិប្បកម្មមួយផលិតកាហ្វេដាក់កញ្ចប់ 2 ប្រភេទ។ ប្រភេទទី1 ទម្ងន់ 500g ចំនួន 86 កញ្ចប់ និងប្រភេទទី2 ទម្ងន់ 250g ចំនួន 124 កញ្ចប់។ តើសិប្បកម្មនោះផលិតកាហ្វេបានប៉ុន្មានក្រាម?", a: "ក. 74,000 ក្រាម", b: "ខ. 75,000 ក្រាម", c: "គ. 72,500 ក្រាម", d: "ឃ. 76,000 ក្រាម", correct: "ក"},
+                {q: "កសិករម្នាក់លក់មាន់ 45kg ថ្លៃ 9800៛ ក្នុងមួយគីឡូក្រាម។ កសិករនោះយកប្រាក់ដែលលក់បានចែកឱ្យកូន 5 នាក់ស្មើៗគ្នា។ តើកូនម្នាក់ៗទទួលបានប្រាក់ប៉ុន្មានរៀល?", a: "ក. 85,000 រៀល", b: "ខ. 88,200 រៀល", c: "គ. 90,000 រៀល", d: "ឃ. 78,200 រៀល", correct: "ខ"}
+            ]
+        };
+
+        let gameMode = 'single';
+        let player1Name = '';
+        let player2Name = '';
+        let selectedClassNum = 1;
+        let selectedLessonNum = 1;
+        let currentQuestions = [];
+        let currentQIndex = 0;
+
+        let p1Stats = { correct: 0, wrong: 0, score: 0 };
+        let p2Stats = { correct: 0, wrong: 0, score: 0 };
+        let activeBuzzerPlayer = null;
+        let reviewData = [];
+
+        // បន្ថែមអថេរសម្រាប់គ្រប់គ្រងពេល ១០វិនាទី
+        let buzzTimer = null;
+        let currentBuzzPlayer = null;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+            if(screenId !== 'results') {
+                stopFireworks();
+            }
+        }
+
+        function goBack(screenId) {
+            showScreen(screenId);
+        }
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('name-title').innerText = mode === 'single' ? "លេងសាកល្បងជាមួយខ្លួនឯង - បំពេញឈ្មោះ" : "លេងជាមួយដៃគូ - បំពេញឈ្មោះពីរនាក់";
+            if(mode === 'single') {
+                document.getElementById('single-name-input').style.display = 'block';
+                document.getElementById('multi-name-input').style.display = 'none';
+            } else {
+                document.getElementById('single-name-input').style.display = 'none';
+                document.getElementById('multi-name-input').style.display = 'block';
+            }
+            showScreen('name');
+        }
+
+        function submitNames() {
+            if(gameMode === 'single') {
+                player1Name = document.getElementById('p1-name').value.trim() || "រី ធីតា";
+                player2Name = "";
+            } else {
+                player1Name = document.getElementById('p1-name-multi').value.trim() || "រី ធីតា";
+                player2Name = document.getElementById('p2-name-multi').value.trim() || "ឈុំ សម័យ";
+            }
+            showScreen('class');
+        }
+
+        function selectClass(classNum) {
+            selectedClassNum = classNum;
+            document.getElementById('lesson-title').innerText = "ថ្នាក់ទី" + classNum + " - ជ្រើសរើសមេរៀនដែលចង់លេង";
+            
+            const container = document.getElementById('lessons-container');
+            container.innerHTML = "";
+            
+            const lessons = lessonsData[classNum] || [];
+            lessons.forEach((lesson, index) => {
+                const lessonIdx = index + 1;
+                const hasContent = questionsBank[`${classNum}-${lessonIdx}`] ? true : false;
+                
+                const div = document.createElement('div');
+                div.className = `lesson-item ${hasContent ? 'has-content' : ''}`;
+                div.innerText = `មេរៀនទី ${lessonIdx}. ${lesson}`;
+                
+                div.onclick = function() {
+                    if(hasContent) {
+                        startLesson(classNum, lessonIdx);
+                    } else {
+                        alert("មេរៀននេះមិនទាន់មានលំហាត់នៅឡើយទេ! សូមជ្រើសរើសមេរៀនដែលមានពណ៌បៃតង។");
+                    }
+                };
+                container.appendChild(div);
+            });
+            
+            showScreen('lesson');
+        }
+
+        function startLesson(classNum, lessonIdx) {
+            selectedLessonNum = lessonIdx;
+            currentQuestions = questionsBank[`${classNum}-${lessonIdx}`];
+            currentQIndex = 0;
+            
+            p1Stats = { correct: 0, wrong: 0, score: 0 };
+            p2Stats = { correct: 0, wrong: 0, score: 0 };
+            reviewData = [];
+
+            document.getElementById('game-info-lesson').innerText = `ថ្នាក់ទី${classNum} - មេរៀនទី ${lessonIdx}: ${lessonsData[classNum][lessonIdx-1]}`;
+            
+            if(gameMode === 'multi') {
+                document.getElementById('buzzer-area').style.display = 'flex';
+                document.getElementById('buzz-p1-name').innerText = player1Name;
+                document.getElementById('buzz-p2-name').innerText = player2Name;
+                document.getElementById('turn-msg').style.display = 'block';
+                document.getElementById('turn-msg').innerText = "🔴 សូមចុចប៊ូតុងពណ៌របស់ខ្លួនដើម្បីដណ្តើមសិទ្ធិឆ្លើយមុន! 🟢";
+            } else {
+                document.getElementById('buzzer-area').style.display = 'none';
+                document.getElementById('turn-msg').style.display = 'none';
+            }
+
+            document.getElementById('end-match-btn').style.display = 'none';
+            loadQuestion();
+            showScreen('game');
+        }
+
+        function loadQuestion() {
+            clearTimeout(buzzTimer); // សំអាត Timer ចាស់រាល់ពេលប្តូរលំហាត់ថ្មី
+            
+            if(currentQIndex >= currentQuestions.length) {
+                document.getElementById('question-text').innerText = "សួស្តី! អ្នកបានបំពេញគ្រប់លំហាត់អស់ហើយ។ សូមចុចប៊ូតុងខាងក្រោមដើម្បីបញ្ចប់ការប្រកួត!";
+                document.getElementById('options-container').innerHTML = "";
+                document.getElementById('end-match-btn').style.display = 'block';
+                document.getElementById('buzzer-area').style.display = 'none';
+                document.getElementById('turn-msg').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('game-info-qnum').innerText = `លំហាត់ទី៖ ${currentQIndex + 1}/${currentQuestions.length}`;
+            const qData = currentQuestions[currentQIndex];
+            document.getElementById('question-text').innerText = `${currentQIndex + 1}. ${qData.q}`;
+            
+            activeBuzzerPlayer = null;
+            currentBuzzPlayer = null;
+            document.getElementById('buzz-p1').classList.remove('active', 'disabled');
+            document.getElementById('buzz-p2').classList.remove('active', 'disabled');
+            
+            if(gameMode === 'multi') {
+                document.getElementById('turn-msg').innerText = "🔴 សូមចុចប៊ូតុងពណ៌របស់ខ្លួនដើម្បីដណ្តើមសិទ្ធិឆ្លើយមុន! 🟢";
+                toggleOptionsOptions(false);
+            } else {
+                toggleOptionsOptions(true);
+            }
+
+            const btns = document.querySelectorAll('.option-btn');
+            btns[0].innerText = qData.a; btns[0].style.background = '#fff';
+            btns[1].innerText = qData.b; btns[1].style.background = '#fff';
+            btns[2].innerText = qData.c; btns[2].style.background = '#fff';
+            btns[3].innerText = qData.d; btns[3].style.background = '#fff';
+        }
+
+        function toggleOptionsOptions(enable) {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = !enable;
+            });
+        }
+
+        function playerBuzz(playerNum) {
+            if(gameMode !== 'multi' || activeBuzzerPlayer !== null) return;
+            
+            activeBuzzerPlayer = playerNum;
+            currentBuzzPlayer = playerNum;
+            playBuzzSound();
+
+            const pName = playerNum === 1 ? player1Name : player2Name;
+            document.getElementById('turn-msg').innerText = `⏱️ សិទ្ធិឆ្លើយបានទៅលើ៖ ${pName}! (មានពេល 10 វិនាទី)`;
+            
+            if(playerNum === 1) {
+                document.getElementById('buzz-p1').classList.add('active');
+                document.getElementById('buzz-p2').classList.add('disabled');
+            } else {
+                document.getElementById('buzz-p2').classList.add('active');
+                document.getElementById('buzz-p1').classList.add('disabled');
+            }
+            
+            toggleOptionsOptions(true);
+
+            // កំណត់រយៈពេល ១០វិនាទី (១០០០០ មីលីវិនាទី) បើមិនចុចឆ្លើយ ពិន្ទុធ្លាក់ទៅដៃគូម្ខាងទៀត
+            clearTimeout(buzzTimer);
+            buzzTimer = setTimeout(() => {
+                handleBuzzTimeout();
+            }, 10000);
+        }
+
+        // មុខងារពេលអស់ពេល ១០វិនាទី ដោយមិនបានជ្រើសរើសចម្លើយ
+        function handleBuzzTimeout() {
+            if (activeBuzzerPlayer === null) return;
+            
+            playWrongSound();
+            const qData = currentQuestions[currentQIndex];
+            let lazyPlayer = currentBuzzPlayer;
+            let otherPlayer = lazyPlayer === 1 ? 2 : 1;
+            let lazyName = lazyPlayer === 1 ? player1Name : player2Name;
+            let otherName = otherPlayer === 1 ? player1Name : player2Name;
+
+            // ពិន្ទុផ្ទេរទៅដៃគូម្ខាងទៀត
+            if (otherPlayer === 1) {
+                p1Stats.score++;
+            } else {
+                p2Stats.score++;
+            }
+            p1Stats.wrong++;
+
+            reviewData.push({
+                q: qData.q, 
+                correct: qData.correct, 
+                chosen: "អត់បានឆ្លើយ (អស់ពេល 10វិនាទី)", 
+                responder: lazyName, 
+                isCorrect: false
+            });
+
+            document.getElementById('turn-msg').innerText = `⏰ អស់រយៈពេល 10 វិនាទី! ពិន្ទុត្រូវបានទៅដៃគូម្ខាងទៀតគឺ ${otherName}។`;
+            
+            currentQIndex++;
+            setTimeout(loadQuestion, 1500);
+        }
+
+        function selectOption(choiceLetter) {
+            clearTimeout(buzzTimer); // បញ្ឈប់កុំឱ្យរាប់ពេល 10 វិនាទីទៀត ព្រោះបានឆ្លើយហើយ
+            
+            const qData = currentQuestions[currentQIndex];
+            const isCorrect = choiceLetter === qData.correct;
+
+            if(gameMode === 'single') {
+                if(isCorrect) {
+                    p1Stats.correct++; p1Stats.score++;
+                    playCorrectSound();
+                } else {
+                    p1Stats.wrong++;
+                    playWrongSound();
+                }
+                reviewData.push({q: qData.q, correct: qData.correct, chosen: choiceLetter, p1Choice: choiceLetter});
+                currentQIndex++;
+                setTimeout(loadQuestion, 800);
+            } else {
+                if(activeBuzzerPlayer === 1) {
+                    if(isCorrect) { p1Stats.correct++; p1Stats.score++; playCorrectSound(); }
+                    else { p1Stats.wrong++; p2Stats.score++; playWrongSound(); }
+                    reviewData.push({q: qData.q, correct: qData.correct, chosen: choiceLetter, responder: player1Name, isCorrect: isCorrect});
+                } else if(activeBuzzerPlayer === 2) {
+                    if(isCorrect) { p2Stats.correct++; p2Stats.score++; playCorrectSound(); }
+                    else { p2Stats.wrong++; p1Stats.score++; playWrongSound(); }
+                    reviewData.push({q: qData.q, correct: qData.correct, chosen: choiceLetter, responder: player2Name, isCorrect: isCorrect});
+                }
+                currentQIndex++;
+                setTimeout(loadQuestion, 1000);
+            }
+        }
+
+        function endMatch() {
+            startFireworks();
+            stopAllMusicLoops();
+            startVictoryMusic();
+
+            const tbody = document.getElementById('results-table-body');
+            tbody.innerHTML = "";
+
+            let p1Status = "";
+            let p2Status = "";
+            
+            if(gameMode === 'single') {
+                p1Status = `<span class="status-win"><span class="trophy">🏆</span>ជោគជ័យ</span>`;
+                tbody.innerHTML = `
                     <tr>
-                        <td>${player1Name}</td>
-                        <td class="${p1Class}">${p1Status}</td>
-                        <td>${p1CorrectCount}</td>
-                        <td>${p1WrongCount}</td>
-                        <td style="font-weight:bold;">${p1Score}</td>
+                        <td><strong>${player1Name}</strong></td>
+                        <td>${p1Status}</td>
+                        <td>${p1Stats.correct}</td>
+                        <td>${p1Stats.wrong}</td>
+                        <td>${p1Stats.score}</td>
+                    </tr>
+                `;
+            } else {
+                if(p1Stats.score > p2Stats.score) {
+                    p1Status = `<span class="status-win"><span class="trophy">🏆</span>ឈ្នះ</span>`;
+                    p2Status = `<span class="status-lose">ចាញ់</span>`;
+                } else if(p2Stats.score > p1Stats.score) {
+                    p1Status = `<span class="status-lose">ចាញ់</span>`;
+                    p2Status = `<span class="status-win"><span class="trophy">🏆</span>ឈ្នះ</span>`;
+                } else {
+                    p1Status = `<span class="status-win">ស្មើគ្នា</span>`;
+                    p2Status = `<span class="status-win">ស្មើគ្នា</span>`;
+                }
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td><strong>${player1Name}</strong> (🔴)</td>
+                        <td>${p1Status}</td>
+                        <td>${p1Stats.correct}</td>
+                        <td>${p1Stats.wrong}</td>
+                        <td>${p1Stats.score}</td>
                     </tr>
                     <tr>
-                        <td>${player2Name}</td>
-                        <td class="${p2Class}">${p2Status}</td>
-                        <td>${p2CorrectCount}</td>
-                        <td>${p2WrongCount}</td>
-                        <td style="font-weight:bold;">${p2Score}</td>
+                        <td><strong>${player2Name}</strong> (🟢)</td>
+                        <td>${p2Status}</td>
+                        <td>${p2Stats.correct}</td>
+                        <td>${p2Stats.wrong}</td>
+                        <td>${p2Stats.score}</td>
                     </tr>
                 `;
             }
 
-            // Build Review Block
-            const reviewContainer = document.getElementById('review-container');
-            reviewContainer.innerHTML = '';
-            reviewData.forEach((item, idx) => {
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = "";
+            
+            reviewData.forEach((item, index) => {
                 const div = document.createElement('div');
-                div.className = 'review-item';
+                div.className = "review-item";
+                
+                let modeDetails = "";
+                if(gameMode === 'multi') {
+                    modeDetails = `<div class="review-ans">អ្នកឆ្លើយ៖ <strong>${item.responder}</strong> (${item.isCorrect ? '<span class="correct-label">ត្រឹមត្រូវ</span>' : '<span class="chosen-label">ខុស</span>'})</div>`;
+                }
+
                 div.innerHTML = `
-                    <p><strong>លំហាត់ទី ${idx+1}:</strong> ${item.q}</p>
-                    <p style="margin-left: 15px;">- ឆ្លើយដោយ៖ <strong>${item.player}</strong></p>
-                    <p style="margin-left: 15px;">- ចម្លើយដែលបានជ្រើសរើស៖ <span style="color:${item.selected === item.correct ? 'green':'red'}; font-weight:bold;">${item.selected}</span></p>
-                    <p style="margin-left: 15px; color:var(--success);">- ចម្លើយត្រឹមត្រូវពិតប្រាកដ៖ <strong>${item.correct}</strong></p>
+                    <div class="review-q">${index + 1}. ${item.q}</div>
+                    ${modeDetails}
+                    <div class="review-ans">ចម្លើយដែលបានជ្រើសរើស៖ <span class="${item.chosen === item.correct ? 'correct-label' : 'chosen-label'}">${item.chosen}</span></div>
+                    <div class="review-ans">ចម្លើយត្រឹមត្រូវពិតប្រាកដ៖ <span class="correct-label">${item.correct}</span></div>
                 `;
-                reviewContainer.appendChild(div);
+                reviewList.appendChild(div);
             });
+
+            showScreen('results');
         }
 
-        function restartGame() {
-            showScreen('screen-welcome');
+        function resetGame() {
+            clearTimeout(buzzTimer);
+            stopFireworks();
+            stopAllMusicLoops();
+            if(isMusicPlaying) {
+                startMelodyLoop();
+            }
+            showScreen('home');
         }
     </script>
 </body>
